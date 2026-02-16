@@ -1,0 +1,212 @@
+/* Transport Providers */
+.providers-title {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gray-800);
+    margin-bottom: 12px;
+}
+
+.providers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.provider-card {
+    padding: 16px;
+    background: var(--gray-50);
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.provider-card:hover:not(.unavailable) {
+    border-color: var(--green-400);
+    background: var(--green-50);
+}
+
+.provider-card.selected {
+    border-color: var(--green-500);
+    background: var(--green-50);
+    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.15);
+}
+
+.provider-card.unavailable {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.provider-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.provider-icon {
+    font-size: 1.4rem;
+}
+
+.provider-header h4 {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--gray-800);
+}
+
+.provider-type {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.provider-details {
+    display: flex;
+    gap: 12px;
+    font-size: 0.78rem;
+    color: var(--gray-600);
+}
+
+.avail-yes {
+    color: var(--green-600);
+}
+
+.avail-no {
+    color: var(--accent-red);
+}
+
+/* Delivery Tracker */
+.active-deliveries {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.delivery-tracker {
+    padding: 16px;
+    background: var(--gray-50);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--gray-200);
+}
+
+.delivery-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.delivery-info-row strong {
+    font-size: 0.92rem;
+    color: var(--gray-800);
+}
+
+.delivery-info-row p {
+    font-size: 0.8rem;
+    color: var(--gray-500);
+}
+
+/* Steps */
+.delivery-steps {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+}
+
+.delivery-steps::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 20px;
+    right: 20px;
+    height: 3px;
+    background: var(--gray-200);
+    border-radius: 2px;
+    z-index: 0;
+}
+
+.delivery-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    z-index: 1;
+}
+
+.step-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: var(--radius-full);
+    background: var(--gray-200);
+    border: 3px solid var(--white);
+    box-shadow: var(--shadow-xs);
+    transition: var(--transition-base);
+}
+
+.delivery-step.completed .step-dot {
+    background: var(--green-500);
+}
+
+.step-label {
+    font-size: 0.7rem;
+    color: var(--gray-500);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.delivery-step.completed .step-label {
+    color: var(--green-600);
+    font-weight: 600;
+}
+
+/* Route Estimate */
+.route-estimate {
+    padding: 16px;
+    background: var(--green-50);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--green-200);
+    margin-bottom: 16px;
+}
+
+.route-estimate h4 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--gray-800);
+    margin-bottom: 12px;
+}
+
+.estimate-grid {
+    display: flex;
+    gap: 16px;
+}
+
+.estimate-item {
+    flex: 1;
+    text-align: center;
+}
+
+.estimate-item span {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--gray-500);
+    margin-bottom: 4px;
+}
+
+.estimate-item strong {
+    font-size: 1.1rem;
+    color: var(--green-700);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .providers-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .step-label {
+        font-size: 0.6rem;
+    }
+}

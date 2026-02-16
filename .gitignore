@@ -1,0 +1,36 @@
+# Python cache (auto-generated)
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Firebase private key (GitHub blocks private keys)
+firebase-service-account.json
+
+# Virtual environment (recreated via: pip install -r requirements.txt)
+venv/
+
+# Node modules (recreated via: npm install)
+node_modules/
+
+# Build output (recreated via: npm run build)
+dist/
+build/
+
+# SQLite database (auto-created on first run)
+*.db
+instance/
+
+# Runtime logs
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE settings
+.vscode/
+.idea/
+
+# Misc
+*.pptx

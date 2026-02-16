@@ -1,0 +1,378 @@
+/* ===== Farmer Dashboard – clean layout matching reference ===== */
+.dashboard-page {
+    min-height: 100vh;
+    background: var(--gray-50);
+}
+
+.dashboard-layout {
+    display: flex;
+    min-height: calc(100vh - 56px);
+}
+
+.dashboard-main {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--gray-50);
+}
+
+.dashboard-content {
+    padding: 28px 32px;
+    max-width: 1100px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+/* Welcome */
+.welcome-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.welcome-title {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--gray-900);
+}
+
+.welcome-subtitle {
+    font-size: .9rem;
+    color: var(--gray-500);
+    margin-top: 2px;
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+}
+
+.stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.stat-green {
+    background: var(--green-100);
+}
+
+.stat-blue {
+    background: #dbeafe;
+}
+
+.stat-orange {
+    background: #fed7aa;
+}
+
+.stat-purple {
+    background: #e9d5ff;
+}
+
+.stat-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.stat-label {
+    font-size: .8rem;
+    color: var(--gray-500);
+    font-weight: 500;
+}
+
+.stat-value {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--gray-900);
+}
+
+.stat-chart {
+    margin-top: auto;
+}
+
+.mini-chart {
+    width: 100%;
+    height: 36px;
+}
+
+.stat-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 2px 9px;
+    border-radius: var(--radius-sm);
+    font-size: .7rem;
+    font-weight: 600;
+}
+
+.stat-badge.verified {
+    background: var(--green-100);
+    color: var(--green-700);
+}
+
+/* Grid */
+.dashboard-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+}
+
+/* Profile Summary */
+.profile-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.profile-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: .86rem;
+}
+
+.profile-row span {
+    color: var(--gray-500);
+}
+
+.profile-row strong {
+    color: var(--gray-800);
+}
+
+/* Chart */
+.market-chart-placeholder {
+    padding: 10px 0;
+}
+
+.trend-chart {
+    width: 100%;
+    height: 110px;
+}
+
+/* Listings */
+.listings-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.listing-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    background: var(--gray-50);
+    border-radius: var(--radius-md);
+    transition: var(--transition-fast);
+}
+
+.listing-item:hover {
+    background: var(--green-50);
+}
+
+.listing-color-bar {
+    width: 3px;
+    height: 36px;
+    border-radius: 3px;
+    background: var(--green-600);
+}
+
+.listing-info h4 {
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--gray-800);
+}
+
+.listing-info p {
+    font-size: .76rem;
+    color: var(--gray-500);
+}
+
+.listing-price {
+    margin-left: auto;
+    font-weight: 700;
+    color: var(--green-700);
+    font-size: .9rem;
+}
+
+.view-all-link {
+    display: inline-block;
+    text-align: center;
+    padding: 8px;
+    color: var(--green-700);
+    font-size: .86rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.view-all-link:hover {
+    text-decoration: underline;
+}
+
+/* Logistics / Payments */
+.logistics-preview,
+.payments-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.logistics-item,
+.payment-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    background: var(--gray-50);
+    border-radius: var(--radius-md);
+    gap: 10px;
+}
+
+.logistics-item-info,
+.payment-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.logistics-item-info strong,
+.payment-item-info strong {
+    font-size: .86rem;
+    color: var(--gray-800);
+}
+
+.logistics-item-info span,
+.payment-item-info span {
+    font-size: .76rem;
+    color: var(--gray-500);
+}
+
+.payment-amount {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    align-items: flex-end;
+}
+
+.payment-amount .amount {
+    font-weight: 700;
+    color: var(--gray-800);
+    font-size: .88rem;
+}
+
+/* Status Badges */
+.status-badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: var(--radius-sm);
+    font-size: .73rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-success {
+    background: var(--green-100);
+    color: var(--green-700);
+}
+
+.status-info {
+    background: #dbeafe;
+    color: var(--accent-blue);
+}
+
+.status-warning {
+    background: #fed7aa;
+    color: #c2410c;
+}
+
+.status-pending {
+    background: var(--gray-200);
+    color: var(--gray-600);
+}
+
+.status-failed {
+    background: #fecaca;
+    color: var(--accent-red);
+}
+
+/* Table */
+.table-container {
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .86rem;
+}
+
+.data-table th {
+    text-align: left;
+    padding: 10px 12px;
+    background: var(--gray-50);
+    color: var(--gray-600);
+    font-weight: 600;
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    border-bottom: 2px solid var(--gray-200);
+}
+
+.data-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--gray-100);
+    color: var(--gray-700);
+}
+
+.data-table tbody tr {
+    transition: var(--transition-fast);
+}
+
+.data-table tbody tr:hover {
+    background: var(--green-50);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .dashboard-grid-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-content {
+        padding: 18px 14px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-section {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
