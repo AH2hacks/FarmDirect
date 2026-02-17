@@ -17,12 +17,6 @@ export default function Footer() {
                         <p className="footer-desc">
                             {t('footerDesc')}
                         </p>
-                        <div className="footer-socials">
-                            <a href="#" className="social-link" aria-label="Facebook">📘</a>
-                            <a href="#" className="social-link" aria-label="Twitter">🐦</a>
-                            <a href="#" className="social-link" aria-label="Instagram">📸</a>
-                            <a href="#" className="social-link" aria-label="YouTube">📺</a>
-                        </div>
                     </div>
 
                     <div className="footer-links-group">
@@ -34,19 +28,16 @@ export default function Footer() {
                     </div>
 
                     <div className="footer-links-group">
-                        <h4 className="footer-heading">{t('resources')}</h4>
-                        <a href="#" className="footer-link">{t('helpCenter')}</a>
-                        <a href="#" className="footer-link">{t('blog')}</a>
-                        <a href="#" className="footer-link">{t('apiDocs')}</a>
-                        <a href="#" className="footer-link">{t('community')}</a>
-                    </div>
-
-                    <div className="footer-links-group">
-                        <h4 className="footer-heading">{t('legal')}</h4>
-                        <a href="#" className="footer-link">{t('privacyPolicy')}</a>
-                        <a href="#" className="footer-link">{t('termsOfService')}</a>
-                        <a href="#" className="footer-link">{t('cookiePolicy')}</a>
-                        <a href="#" className="footer-link">{t('contactUs')}</a>
+                        <h4 className="footer-heading">{t('contactUs')}</h4>
+                        <a href="mailto:support@farmdirect.in" className="footer-link footer-contact-item">
+                            <span className="contact-icon">📧</span> support@farmdirect.in
+                        </a>
+                        <a href="tel:+918800123456" className="footer-link footer-contact-item">
+                            <span className="contact-icon">📞</span> +91 88001 23456
+                        </a>
+                        <p className="footer-contact-note">
+                            {t('contactNote') || 'Mon–Sat, 9 AM – 6 PM IST'}
+                        </p>
                     </div>
                 </div>
 

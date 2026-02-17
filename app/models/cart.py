@@ -32,6 +32,16 @@ class CartItem(db.Model):
             'added_at': self.added_at.isoformat() if self.added_at else None,
         }
         if self.product:
+            # Flatten key product fields for easy frontend access
+            data['product_name'] = self.product.name
+            data['name'] = self.product.name
+            data['price'] = self.product.price
+            data['unit'] = self.product.unit
+            data['emoji'] = self.product.emoji
+            data['category'] = self.product.category
+            data['image_url'] = self.product.image_url
+            data['farmer_id'] = self.product.farmer_id
+            data['is_organic'] = self.product.is_organic
             data['product'] = self.product.to_dict()
         return data
 

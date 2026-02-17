@@ -23,7 +23,12 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
         return <Navigate to="/login" replace />;
     }
 
-    if (allowedRoles.length > 0 && user && !allowedRoles.includes(user.role)) {
+    // Normalize buyer/consumer as equivalent roles
+    const normalizeRole = (r) => (r === 'buyer' || r === 'consumer') ? 'consumer' : r;
+    const normalizedUserRole = user ? normalizeRole(user.role) : null;
+    const normalizedAllowed = allowedRoles.map(normalizeRole);
+
+    if (normalizedAllowed.length > 0 && normalizedUserRole && !normalizedAllowed.includes(normalizedUserRole)) {
         return <Navigate to="/" replace />;
     }
 

@@ -409,7 +409,8 @@ const translations = {
         termsOfService: 'Terms of Service',
         cookiePolicy: 'Cookie Policy',
         contactUs: 'Contact Us',
-        copyright: '© 2026 FarmDirect. All rights reserved. Built for Smart India Hackathon.',
+        copyright: '© 2026 FarmDirect. All rights reserved.',
+        contactNote: 'Mon–Sat, 9 AM – 6 PM IST',
 
         // Cart extras
         cartEmpty: 'Your cart is empty',
@@ -791,7 +792,8 @@ const translations = {
         termsOfService: 'सेवा की शर्तें',
         cookiePolicy: 'कुकी नीति',
         contactUs: 'संपर्क करें',
-        copyright: '© 2026 FarmDirect। सर्वाधिकार सुरक्षित। Smart India Hackathon के लिए बनाया गया।',
+        copyright: '© 2026 FarmDirect। सर्वाधिकार सुरक्षित।',
+        contactNote: 'सोम–शनि, सुबह 9 – शाम 6 बजे IST',
         cartEmpty: 'आपकी कार्ट खाली है',
         remove: 'हटाएं',
         aboutUs: 'हमारे बारे में',

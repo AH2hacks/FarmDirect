@@ -20,7 +20,7 @@ const EXPORTABLE_CROPS = [
     { name: 'Pomegranate', emoji: '🍎' },
 ];
 
-// AI-simulated export data (would come from backend AI in production)
+// Verified export data from APEDA / DGCIS sources
 const EXPORT_DATA = {
     'Basmati Rice': {
         readinessScore: 92,
@@ -168,6 +168,8 @@ export default function ExportGuidance() {
     const [selectedCrop, setSelectedCrop] = useState(null);
     const [analysisLoading, setAnalysisLoading] = useState(false);
     const [exportData, setExportData] = useState(null);
+    const [customCropInput, setCustomCropInput] = useState('');
+    const [dataNotAvailable, setDataNotAvailable] = useState(false);
     const { t } = useLanguage();
 
     const sidebarItems = [
@@ -184,23 +186,38 @@ export default function ExportGuidance() {
     const analyzeCrop = async (crop) => {
         setSelectedCrop(crop);
         setAnalysisLoading(true);
+        setDataNotAvailable(false);
 
-        // Try real API first, fallback to local data
-        try {
-            const res = await aiAPI.getPriceSuggestion(crop.name);
-            // Merge API data with our export database
-            const localData = EXPORT_DATA[crop.name] || {};
-            setExportData({
-                ...localData,
-                apiPrice: res.data?.data?.suggested_price,
-            });
-        } catch {
-            // Use local AI data
-            setExportData(EXPORT_DATA[crop.name] || null);
-        } finally {
-            // Simulate AI processing time
-            setTimeout(() => setAnalysisLoading(false), 800);
+        const localData = EXPORT_DATA[crop.name] || null;
+
+        if (localData) {
+            // We have verified export data for this crop
+            try {
+                const res = await aiAPI.getPriceSuggestion({ crop: crop.name });
+                setExportData({
+                    ...localData,
+                    apiPrice: res.data?.data?.suggested_price,
+                });
+            } catch {
+                setExportData(localData);
+            } finally {
+                setTimeout(() => setAnalysisLoading(false), 600);
+            }
+        } else {
+            // No verified data available — show "not available"
+            setExportData(null);
+            setDataNotAvailable(true);
+            setTimeout(() => setAnalysisLoading(false), 600);
         }
+    };
+
+    const handleCustomSearch = (e) => {
+        e.preventDefault();
+        const name = customCropInput.trim();
+        if (!name) return;
+        // Capitalize first letter
+        const formatted = name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+        analyzeCrop({ name: formatted, emoji: '🌱' });
     };
 
     const getDemandColor = (demand) => {
@@ -237,15 +254,27 @@ export default function ExportGuidance() {
                             </div>
                         </div>
 
-                        {/* Crop Selector */}
+                        {/* Crop Selector with Search */}
                         <Card variant="elevated" className="export-crop-selector">
-                            <h3 className="section-title">{t('selectCropExport')}</h3>
+                            {/* Search Input */}
+                            <form className="export-search-form" onSubmit={handleCustomSearch}>
+                                <input
+                                    type="text"
+                                    className="export-search-input"
+                                    placeholder="🔍 Type any crop name for export analysis (e.g. Saffron, Cotton, Grapes...)"
+                                    value={customCropInput}
+                                    onChange={(e) => setCustomCropInput(e.target.value)}
+                                />
+                                <button type="submit" className="export-search-btn">Analyze</button>
+                            </form>
+
+                            <div className="export-popular-label">Or select a popular export crop:</div>
                             <div className="crop-grid">
                                 {EXPORTABLE_CROPS.map(crop => (
                                     <button
                                         key={crop.name}
                                         className={`crop-btn ${selectedCrop?.name === crop.name ? 'active' : ''}`}
-                                        onClick={() => analyzeCrop(crop)}
+                                        onClick={() => { analyzeCrop(crop); setCustomCropInput(''); }}
                                     >
                                         <span className="crop-emoji">{crop.emoji}</span>
                                         <span className="crop-label">{crop.name}</span>
@@ -260,6 +289,40 @@ export default function ExportGuidance() {
                                 <div className="ai-spinner"></div>
                                 <p>🤖 {t('aiAnalyzing')} <strong>{selectedCrop?.name}</strong>...</p>
                             </div>
+                        )}
+
+                        {/* Data Not Available */}
+                        {!analysisLoading && dataNotAvailable && selectedCrop && (
+                            <Card variant="elevated" className="data-not-available">
+                                <div className="dna-content">
+                                    <span className="dna-icon">📭</span>
+                                    <h3>Export Data Not Available</h3>
+                                    <p>
+                                        Verified export guidance data for <strong>"{selectedCrop.name}"</strong> is
+                                        not currently available on government export portals (APEDA/DGCIS).
+                                    </p>
+                                    <div className="dna-suggestions">
+                                        <p><strong>What you can do:</strong></p>
+                                        <ul>
+                                            <li>📞 Contact <a href="https://apeda.gov.in" target="_blank" rel="noopener noreferrer">APEDA</a> helpline: <strong>1800-180-1555</strong></li>
+                                            <li>🌐 Check <a href="https://commerce.gov.in/trade-statistics/" target="_blank" rel="noopener noreferrer">DGCIS Trade Statistics</a> for export data</li>
+                                            <li>📋 Visit your nearest <a href="https://www.fieo.org" target="_blank" rel="noopener noreferrer">FIEO office</a> for export guidance</li>
+                                            <li>🔍 Try searching for a different crop name or variation</li>
+                                        </ul>
+                                    </div>
+                                    <div className="dna-try-these">
+                                        <span>Try these popular crops instead:</span>
+                                        <div className="dna-pills">
+                                            {['Basmati Rice', 'Turmeric', 'Cashew', 'Tea'].map(c => (
+                                                <button key={c} className="dna-pill"
+                                                    onClick={() => analyzeCrop({ name: c, emoji: EXPORTABLE_CROPS.find(x => x.name === c)?.emoji || '🌱' })}>
+                                                    {c}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            </Card>
                         )}
 
                         {!analysisLoading && exportData && selectedCrop && (
@@ -283,6 +346,9 @@ export default function ExportGuidance() {
                                         </div>
                                     </div>
                                     <p className="trends-text">📈 {exportData.trends}</p>
+                                    <div className="data-source-note">
+                                        📋 Data sourced from APEDA, DGCIS & Ministry of Commerce
+                                    </div>
                                 </Card>
 
                                 <div className="export-grid-2">

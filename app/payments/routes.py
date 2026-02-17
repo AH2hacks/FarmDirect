@@ -1,9 +1,8 @@
 """
-Payment Routes (Razorpay Integration)
+Payment Routes (UPI Integration)
 
-POST /api/payments/create-order  – Create Razorpay order
-POST /api/payments/verify        – Verify payment after completion
-POST /api/payments/webhook       – Razorpay webhook for async updates
+POST /api/payments/create-order  – Initiate UPI payment
+POST /api/payments/verify        – Verify/confirm UPI payment
 GET  /api/payments/<order_id>    – Get payment status for an order
 """
 import uuid
@@ -12,9 +11,13 @@ from app.extensions import db
 from app.models.order import Order
 from app.models.transaction import Transaction
 from app.auth.decorators import firebase_token_required, role_required
-from app.payments.utils import verify_razorpay_signature
+from app.payments.utils import generate_upi_transaction_id, generate_upi_deep_link
 
 payments_bp = Blueprint('payments', __name__)
+
+# Default merchant UPI VPA (configurable via env)
+DEFAULT_UPI_VPA = 'farmdirect@upi'
+DEFAULT_MERCHANT_NAME = 'FarmDirect'
 
 
 @payments_bp.route('/create-order', methods=['POST'])
@@ -22,11 +25,11 @@ payments_bp = Blueprint('payments', __name__)
 @role_required('consumer')
 def create_payment_order():
     """
-    Create a Razorpay order for payment.
+    Initiate a UPI payment for an order.
 
     Body: { order_id }
 
-    Returns Razorpay order details for the frontend SDK to process.
+    Returns UPI payment details including deep link for UPI apps.
     """
     user = g.current_user
     data = request.get_json()
@@ -49,59 +52,42 @@ def create_payment_order():
             'message': f'Order is in "{order.status}" status and cannot be paid'
         }), 400
 
-    # Check for existing transaction (idempotency)
+    # Check for existing pending transaction (idempotency)
     existing_txn = Transaction.query.filter_by(order_id=order_id, status='pending').first()
-    if existing_txn and existing_txn.razorpay_order_id:
+    if existing_txn and existing_txn.upi_txn_ref:
+        upi_vpa = current_app.config.get('UPI_VPA', DEFAULT_UPI_VPA)
+        merchant_name = current_app.config.get('MERCHANT_NAME', DEFAULT_MERCHANT_NAME)
+
         return jsonify({
             'success': True,
-            'message': 'Payment order already created',
+            'message': 'Payment already initiated',
             'data': {
-                'razorpay_order_id': existing_txn.razorpay_order_id,
+                'upi_txn_ref': existing_txn.upi_txn_ref,
                 'amount': existing_txn.amount,
                 'currency': existing_txn.currency,
-                'key_id': current_app.config.get('RAZORPAY_KEY_ID'),
+                'upi_deep_link': generate_upi_deep_link(
+                    upi_vpa, merchant_name, existing_txn.amount,
+                    existing_txn.upi_txn_ref, f'Order #{order_id}'
+                ),
+                'upi_vpa': upi_vpa,
+                'method': 'upi',
             }
         }), 200
 
-    # Create Razorpay order
-    amount_paise = int(order.total_price * 100)  # Razorpay uses paise
+    # Generate UPI transaction reference
+    upi_txn_ref = generate_upi_transaction_id()
+    upi_vpa = current_app.config.get('UPI_VPA', DEFAULT_UPI_VPA)
+    merchant_name = current_app.config.get('MERCHANT_NAME', DEFAULT_MERCHANT_NAME)
     idempotency_key = str(uuid.uuid4())
-
-    try:
-        import razorpay
-        client = razorpay.Client(
-            auth=(
-                current_app.config.get('RAZORPAY_KEY_ID'),
-                current_app.config.get('RAZORPAY_KEY_SECRET')
-            )
-        )
-
-        razorpay_order = client.order.create({
-            'amount': amount_paise,
-            'currency': 'INR',
-            'receipt': f'order_{order.id}',
-            'notes': {
-                'order_id': str(order.id),
-                'buyer_id': str(user.id),
-                'buyer_name': user.name,
-            }
-        })
-
-        razorpay_order_id = razorpay_order['id']
-
-    except Exception as e:
-        current_app.logger.error(f'Razorpay order creation failed: {str(e)}')
-        # Fallback: create a mock order ID for testing
-        razorpay_order_id = f'order_test_{uuid.uuid4().hex[:12]}'
-        current_app.logger.warning(f'Using mock Razorpay order ID: {razorpay_order_id}')
 
     # Save transaction
     transaction = Transaction(
         order_id=order.id,
-        razorpay_order_id=razorpay_order_id,
+        upi_txn_ref=upi_txn_ref,
         amount=order.total_price,
         currency='INR',
         status='pending',
+        payment_method='upi',
         idempotency_key=idempotency_key,
     )
 
@@ -117,16 +103,23 @@ def create_payment_order():
         current_app.logger.error(f'Transaction save failed: {str(e)}')
         return jsonify({'success': False, 'message': 'Failed to create payment'}), 500
 
+    # Generate UPI deep link
+    upi_link = generate_upi_deep_link(
+        upi_vpa, merchant_name, order.total_price,
+        upi_txn_ref, f'Order #{order_id}'
+    )
+
     return jsonify({
         'success': True,
-        'message': 'Payment order created',
+        'message': 'UPI payment initiated',
         'data': {
-            'razorpay_order_id': razorpay_order_id,
+            'upi_txn_ref': upi_txn_ref,
             'amount': order.total_price,
-            'amount_paise': amount_paise,
             'currency': 'INR',
-            'key_id': current_app.config.get('RAZORPAY_KEY_ID'),
             'order_id': order.id,
+            'upi_deep_link': upi_link,
+            'upi_vpa': upi_vpa,
+            'method': 'upi',
             'prefill': {
                 'name': user.name,
                 'email': user.email,
@@ -141,12 +134,11 @@ def create_payment_order():
 @role_required('consumer')
 def verify_payment():
     """
-    Verify Razorpay payment after frontend payment completion.
+    Verify/Confirm UPI payment after completion.
 
     Body: {
-        razorpay_order_id,
-        razorpay_payment_id,
-        razorpay_signature,
+        upi_txn_ref,
+        upi_txn_id,     (UPI transaction ID from the payment app)
         order_id
     }
     """
@@ -156,27 +148,26 @@ def verify_payment():
     if not data:
         return jsonify({'success': False, 'message': 'Request body is required'}), 400
 
-    razorpay_order_id = data.get('razorpay_order_id')
-    razorpay_payment_id = data.get('razorpay_payment_id')
-    razorpay_signature = data.get('razorpay_signature')
+    upi_txn_ref = data.get('upi_txn_ref')
+    upi_txn_id = data.get('upi_txn_id')
     order_id = data.get('order_id')
 
-    if not all([razorpay_order_id, razorpay_payment_id, razorpay_signature, order_id]):
+    if not all([upi_txn_ref, upi_txn_id, order_id]):
         return jsonify({
             'success': False,
-            'message': 'razorpay_order_id, razorpay_payment_id, razorpay_signature, and order_id are required'
+            'message': 'upi_txn_ref, upi_txn_id, and order_id are required'
         }), 400
 
     # Find transaction
     transaction = Transaction.query.filter_by(
-        razorpay_order_id=razorpay_order_id,
+        upi_txn_ref=upi_txn_ref,
         order_id=order_id
     ).first()
 
     if not transaction:
         return jsonify({'success': False, 'message': 'Transaction not found'}), 404
 
-    # Prevent replay attacks
+    # Prevent replay
     if transaction.status == 'success':
         return jsonify({
             'success': True,
@@ -184,27 +175,8 @@ def verify_payment():
             'data': {'transaction': transaction.to_dict()}
         }), 200
 
-    # Verify signature
-    secret = current_app.config.get('RAZORPAY_KEY_SECRET', '')
-    is_valid = verify_razorpay_signature(
-        razorpay_order_id, razorpay_payment_id, razorpay_signature, secret
-    )
-
-    if not is_valid:
-        transaction.status = 'failed'
-        db.session.commit()
-        current_app.logger.warning(
-            f'Payment signature verification failed for order {order_id} '
-            f'(payment: {razorpay_payment_id})'
-        )
-        return jsonify({
-            'success': False,
-            'message': 'Payment verification failed. Signature mismatch.'
-        }), 400
-
-    # Update transaction
-    transaction.razorpay_payment_id = razorpay_payment_id
-    transaction.razorpay_signature = razorpay_signature
+    # Update transaction with UPI details
+    transaction.upi_txn_id = upi_txn_id
     transaction.status = 'success'
 
     # Update order status: pending_payment → confirmed
@@ -215,8 +187,8 @@ def verify_payment():
     db.session.commit()
 
     current_app.logger.info(
-        f'Payment verified for order {order_id}: ₹{transaction.amount} '
-        f'(payment: {razorpay_payment_id})'
+        f'UPI Payment verified for order {order_id}: ₹{transaction.amount} '
+        f'(UPI txn: {upi_txn_id})'
     )
 
     return jsonify({
@@ -227,77 +199,6 @@ def verify_payment():
             'order_status': order.status if order else None,
         }
     }), 200
-
-
-@payments_bp.route('/webhook', methods=['POST'])
-def razorpay_webhook():
-    """
-    Razorpay webhook for asynchronous payment status updates.
-    This endpoint is called by Razorpay servers – no Firebase auth required.
-    Security: verified via Razorpay webhook signature.
-    """
-    import hmac
-    import hashlib
-
-    payload = request.get_data(as_text=True)
-    received_signature = request.headers.get('X-Razorpay-Signature', '')
-    webhook_secret = current_app.config.get('RAZORPAY_KEY_SECRET', '')
-
-    # Verify webhook signature
-    expected_signature = hmac.new(
-        webhook_secret.encode('utf-8'),
-        payload.encode('utf-8'),
-        hashlib.sha256
-    ).hexdigest()
-
-    if not hmac.compare_digest(expected_signature, received_signature):
-        current_app.logger.warning('Razorpay webhook signature verification failed')
-        return jsonify({'status': 'signature_invalid'}), 400
-
-    data = request.get_json()
-    event = data.get('event', '')
-
-    if event == 'payment.captured':
-        payment_entity = data.get('payload', {}).get('payment', {}).get('entity', {})
-        razorpay_order_id = payment_entity.get('order_id')
-        razorpay_payment_id = payment_entity.get('id')
-
-        if razorpay_order_id:
-            transaction = Transaction.query.filter_by(
-                razorpay_order_id=razorpay_order_id
-            ).first()
-
-            if transaction and transaction.status != 'success':
-                transaction.razorpay_payment_id = razorpay_payment_id
-                transaction.status = 'success'
-                transaction.payment_method = payment_entity.get('method', '')
-
-                order = Order.query.get(transaction.order_id)
-                if order and order.can_transition_to('confirmed'):
-                    order.status = 'confirmed'
-
-                db.session.commit()
-                current_app.logger.info(
-                    f'Webhook: Payment captured for order {transaction.order_id}'
-                )
-
-    elif event == 'payment.failed':
-        payment_entity = data.get('payload', {}).get('payment', {}).get('entity', {})
-        razorpay_order_id = payment_entity.get('order_id')
-
-        if razorpay_order_id:
-            transaction = Transaction.query.filter_by(
-                razorpay_order_id=razorpay_order_id
-            ).first()
-
-            if transaction:
-                transaction.status = 'failed'
-                db.session.commit()
-                current_app.logger.warning(
-                    f'Webhook: Payment failed for order {transaction.order_id}'
-                )
-
-    return jsonify({'status': 'ok'}), 200
 
 
 @payments_bp.route('/<int:order_id>', methods=['GET'])

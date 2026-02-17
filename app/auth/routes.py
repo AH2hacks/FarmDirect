@@ -136,11 +136,16 @@ def login():
         }), 404
 
     # If frontend specifies a role (Farmer Login vs Consumer Login), validate it
-    if expected_role and user.role != expected_role:
-        return jsonify({
-            'success': False,
-            'message': f'This account is registered as a {user.role}, not a {expected_role}'
-        }), 403
+    # Normalize: 'buyer' and 'consumer' are the same role
+    if expected_role:
+        role_aliases = {'buyer': 'consumer', 'consumer': 'consumer'}
+        normalized_expected = role_aliases.get(expected_role, expected_role)
+        normalized_actual = role_aliases.get(user.role, user.role)
+        if normalized_actual != normalized_expected:
+            return jsonify({
+                'success': False,
+                'message': f'This account is registered as a {user.role}, not a {expected_role}'
+            }), 403
 
     current_app.logger.info(f'Login successful: {user.email} ({user.role})')
 

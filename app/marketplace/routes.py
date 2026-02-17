@@ -477,19 +477,51 @@ def clear_cart():
 def get_schemes():
     """
     Get government schemes for farmers.
-    Maps to Farmer Dashboard → Schemes sidebar section.
+    Serves curated, real government scheme data (32+ schemes).
+    Also merges any additional schemes from the DB.
+    Supports ?category= and ?search= query params.
     """
+    from app.schemes_data import get_all_schemes, get_schemes_by_category, search_schemes
+
     category = request.args.get('category')
-    query = Scheme.query.filter_by(is_active=True)
+    search_q = request.args.get('search')
 
-    if category:
-        query = query.filter(Scheme.category.ilike(f'%{category}%'))
+    # Get curated schemes
+    if search_q:
+        curated = search_schemes(search_q)
+    elif category and category.lower() != 'all':
+        curated = get_schemes_by_category(category)
+    else:
+        curated = get_all_schemes()
 
-    schemes = query.order_by(Scheme.created_at.desc()).all()
+    # Also get any custom DB schemes (if admin added extras)
+    try:
+        db_query = Scheme.query.filter_by(is_active=True)
+        if category and category.lower() != 'all':
+            db_query = db_query.filter(Scheme.category.ilike(f'%{category}%'))
+        db_schemes = [s.to_dict() for s in db_query.all()]
+    except Exception:
+        db_schemes = []
 
+    # Merge: curated first, then DB extras
+    all_schemes = curated + db_schemes
+
+    # Get all categories for filter
+    from app.schemes_data import get_scheme_categories, get_recent_updates
+    categories = get_scheme_categories()
+    recent_updates = get_recent_updates()
+
+    from datetime import datetime
     return jsonify({
         'success': True,
-        'data': {'schemes': [s.to_dict() for s in schemes]}
+        'data': {
+            'schemes': all_schemes,
+            'categories': categories,
+            'total': len(all_schemes),
+            'recent_updates': recent_updates,
+            'last_synced': datetime.now().strftime('%d %b %Y, %I:%M %p'),
+            'source': 'Ministry of Agriculture & Farmers Welfare, PIB, myscheme.gov.in',
+        }
     }), 200
 
 

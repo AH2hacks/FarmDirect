@@ -76,6 +76,10 @@ LOGISTICS_PROVIDERS = {
         'icon': '📦',
         'speed_multiplier': 0.8,   # 20% faster
         'cost_multiplier': 1.2,    # 20% more expensive
+        'rating': 4.3,
+        'price_per_km': 12,
+        'vehicle_type': 'Mini Truck / Tempo',
+        'available': True,
     },
     'bluedart': {
         'name': 'Blue Dart',
@@ -85,6 +89,10 @@ LOGISTICS_PROVIDERS = {
         'icon': '🚀',
         'speed_multiplier': 0.7,   # 30% faster (premium)
         'cost_multiplier': 1.5,    # 50% more expensive
+        'rating': 4.6,
+        'price_per_km': 18,
+        'vehicle_type': 'Refrigerated Van',
+        'available': True,
     },
     'indiapost': {
         'name': 'India Post Logistics',
@@ -94,5 +102,9 @@ LOGISTICS_PROVIDERS = {
         'icon': '🏢',
         'speed_multiplier': 1.3,   # 30% slower
         'cost_multiplier': 0.7,    # 30% cheaper
+        'rating': 3.9,
+        'price_per_km': 7,
+        'vehicle_type': 'Cargo Truck',
+        'available': True,
     },
 }

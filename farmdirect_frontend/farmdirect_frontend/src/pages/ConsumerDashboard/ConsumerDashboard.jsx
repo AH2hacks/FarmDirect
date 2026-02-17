@@ -22,17 +22,31 @@ export default function ConsumerDashboard() {
     const [sortBy, setSortBy] = useState('newest');
     const [quantities, setQuantities] = useState({});
     const [orderSuccess, setOrderSuccess] = useState(false);
+    const [addingToCart, setAddingToCart] = useState({});
+    const [placingOrder, setPlacingOrder] = useState(false);
+    const [liveTime, setLiveTime] = useState(new Date());
 
     const sidebarItems = [
         { path: '/buyer/dashboard', label: t('marketplace'), icon: '🛒', exact: true },
         { path: '/buyer/dashboard', label: t('myOrders'), icon: '📋' },
     ];
 
+    // Live clock
+    useEffect(() => {
+        const timer = setInterval(() => setLiveTime(new Date()), 1000);
+        return () => clearInterval(timer);
+    }, []);
+
     useEffect(() => {
         fetchProducts();
         fetchCart();
         fetchOrders();
     }, []);
+
+    // Refetch products when sort changes
+    useEffect(() => {
+        fetchProducts();
+    }, [sortBy]);
 
     const fetchProducts = async () => {
         setLoading(true);
@@ -66,12 +80,16 @@ export default function ConsumerDashboard() {
 
     const addToCart = async (productId) => {
         const qty = quantities[productId] || 1;
+        setAddingToCart(prev => ({ ...prev, [productId]: true }));
         try {
             await cartAPI.addToCart(productId, qty);
             await fetchCart();
-            setQuantities({ ...quantities, [productId]: 1 });
+            setQuantities(prev => ({ ...prev, [productId]: 1 }));
         } catch (err) {
-            alert(err.message || 'Failed to add to cart');
+            const msg = err?.response?.data?.message || err.message || 'Failed to add to cart';
+            alert(msg);
+        } finally {
+            setAddingToCart(prev => ({ ...prev, [productId]: false }));
         }
     };
 
@@ -85,6 +103,7 @@ export default function ConsumerDashboard() {
     };
 
     const placeOrder = async () => {
+        setPlacingOrder(true);
         try {
             await orderAPI.createOrdersFromCart();
             setOrderSuccess(true);
@@ -93,11 +112,27 @@ export default function ConsumerDashboard() {
             await fetchOrders();
             setTimeout(() => setOrderSuccess(false), 4000);
         } catch (err) {
-            alert(err.message || 'Failed to place order');
+            const msg = err?.response?.data?.message || err.message || 'Failed to place order';
+            alert(msg);
+        } finally {
+            setPlacingOrder(false);
         }
     };
 
-    const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    // Safe price extraction from cart item
+    const getItemPrice = (item) => {
+        return Number(item.price) || Number(item.product?.price) || 0;
+    };
+
+    const getItemName = (item) => {
+        return item.product_name || item.name || item.product?.name || 'Product';
+    };
+
+    const getItemEmoji = (item) => {
+        return item.emoji || item.product?.emoji || '🌿';
+    };
+
+    const cartTotal = cart.reduce((sum, item) => sum + (getItemPrice(item) * (item.quantity || 1)), 0);
 
     const filteredProducts = products
         .filter(p => {
@@ -108,7 +143,53 @@ export default function ConsumerDashboard() {
 
     const categories = ['all', ...new Set(products.map(p => p.category).filter(Boolean))];
 
-    const formatCurrency = (amount) => `₹${Number(amount).toLocaleString('en-IN')}`;
+    const formatCurrency = (amount) => {
+        const num = Number(amount);
+        if (isNaN(num)) return '₹0';
+        return `₹${num.toLocaleString('en-IN')}`;
+    };
+
+    const getGreeting = () => {
+        const hour = liveTime.getHours();
+        if (hour < 12) return '🌅 Good Morning';
+        if (hour < 17) return '☀️ Good Afternoon';
+        return '🌆 Good Evening';
+    };
+
+    const formatStatus = (status) => {
+        const labels = {
+            created: '🆕 Created',
+            pending_payment: '⏳ Pending Payment',
+            confirmed: '✅ Confirmed',
+            in_transit: '🚛 In Transit',
+            delivered: '📦 Delivered',
+            cancelled: '❌ Cancelled',
+        };
+        return labels[status] || status?.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    };
+
+    const getStatusClass = (status) => {
+        switch (status) {
+            case 'delivered': return 'delivered';
+            case 'in_transit': return 'shipped';
+            case 'confirmed': return 'confirmed';
+            case 'pending_payment': case 'created': return 'pending';
+            case 'cancelled': return 'cancelled';
+            default: return 'pending';
+        }
+    };
+
+    const timeAgo = (dateStr) => {
+        if (!dateStr) return '';
+        const diff = liveTime - new Date(dateStr);
+        const mins = Math.floor(diff / 60000);
+        if (mins < 1) return 'just now';
+        if (mins < 60) return `${mins}m ago`;
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return `${hrs}h ago`;
+        const days = Math.floor(hrs / 24);
+        return `${days}d ago`;
+    };
 
     return (
         <div className="dashboard-page">
@@ -122,22 +203,66 @@ export default function ConsumerDashboard() {
                 />
                 <main className="dashboard-main">
                     <div className="dashboard-content">
+                        {/* Welcome */}
                         <div className="welcome-section">
                             <div>
                                 <h1 className="welcome-title">
-                                    {t('welcomeBack')}, {user?.name || t('buyer')}! 👋
+                                    {getGreeting()}, {user?.name || t('buyer')}! 👋
                                 </h1>
                                 <p className="welcome-subtitle">{t('browseProducts')}</p>
                             </div>
+                            <div className="welcome-right">
+                                <div className="live-clock">
+                                    <span className="clock-dot"></span>
+                                    <span className="clock-time">
+                                        {liveTime.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                                    </span>
+                                </div>
+                            </div>
                         </div>
 
+                        {/* Order success banner */}
                         {orderSuccess && (
-                            <Card variant="elevated" className="order-success animate-fade-in-up">
-                                <div className="order-success-icon">🎉</div>
-                                <h3>{t('orderPlaced')}</h3>
-                                <p>{t('orderConfirmation')}</p>
-                            </Card>
+                            <div className="order-success-banner animate-fade-in-up">
+                                <span className="order-success-icon">🎉</span>
+                                <div>
+                                    <h3>{t('orderPlaced') || 'Order Placed Successfully!'}</h3>
+                                    <p>{t('orderConfirmation') || 'Your order has been sent to the farmer. You will receive updates soon.'}</p>
+                                </div>
+                            </div>
                         )}
+
+                        {/* Stats row */}
+                        <div className="buyer-stats-row">
+                            <div className="buyer-stat">
+                                <span className="buyer-stat-icon">📦</span>
+                                <div>
+                                    <span className="buyer-stat-value">{orders.length}</span>
+                                    <span className="buyer-stat-label">{t('myOrders') || 'Orders'}</span>
+                                </div>
+                            </div>
+                            <div className="buyer-stat">
+                                <span className="buyer-stat-icon">🛒</span>
+                                <div>
+                                    <span className="buyer-stat-value">{cart.length}</span>
+                                    <span className="buyer-stat-label">In Cart</span>
+                                </div>
+                            </div>
+                            <div className="buyer-stat">
+                                <span className="buyer-stat-icon">🌾</span>
+                                <div>
+                                    <span className="buyer-stat-value">{products.length}</span>
+                                    <span className="buyer-stat-label">Products Available</span>
+                                </div>
+                            </div>
+                            <div className="buyer-stat">
+                                <span className="buyer-stat-icon">💰</span>
+                                <div>
+                                    <span className="buyer-stat-value">{formatCurrency(cartTotal)}</span>
+                                    <span className="buyer-stat-label">Cart Value</span>
+                                </div>
+                            </div>
+                        </div>
 
                         {/* Tabs */}
                         <div className="consumer-tabs">
@@ -149,7 +274,7 @@ export default function ConsumerDashboard() {
                             </button>
                             <button
                                 className={`consumer-tab ${activeTab === 'orders' ? 'active' : ''}`}
-                                onClick={() => setActiveTab('orders')}
+                                onClick={() => { setActiveTab('orders'); fetchOrders(); }}
                             >
                                 📋 {t('myOrders')} {orders.length > 0 && `(${orders.length})`}
                             </button>
@@ -161,7 +286,7 @@ export default function ConsumerDashboard() {
                                 <div className="consumer-search-bar">
                                     <input
                                         type="text"
-                                        placeholder={`🔍 ${t('searchProducts')}...`}
+                                        placeholder={`🔍 ${t('searchProducts') || 'Search fresh produce'}...`}
                                         value={search}
                                         onChange={(e) => setSearch(e.target.value)}
                                     />
@@ -171,28 +296,35 @@ export default function ConsumerDashboard() {
                                     >
                                         {categories.map(cat => (
                                             <option key={cat} value={cat}>
-                                                {cat === 'all' ? t('allCategories') : cat.charAt(0).toUpperCase() + cat.slice(1)}
+                                                {cat === 'all' ? (t('allCategories') || 'All Categories') : cat.charAt(0).toUpperCase() + cat.slice(1)}
                                             </option>
                                         ))}
                                     </select>
-                                    <select value={sortBy} onChange={(e) => { setSortBy(e.target.value); fetchProducts(); }}>
-                                        <option value="newest">{t('newest')}</option>
-                                        <option value="price_asc">{t('priceLowHigh')}</option>
-                                        <option value="price_desc">{t('priceHighLow')}</option>
+                                    <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+                                        <option value="newest">{t('newest') || 'Newest First'}</option>
+                                        <option value="price_asc">{t('priceLowHigh') || 'Price: Low → High'}</option>
+                                        <option value="price_desc">{t('priceHighLow') || 'Price: High → Low'}</option>
                                     </select>
                                 </div>
 
                                 {/* Product Grid */}
                                 {loading ? (
-                                    <div className="loading-placeholder" style={{ textAlign: 'center', padding: '3rem' }}>
-                                        {t('loading')}
+                                    <div className="marketplace-grid">
+                                        {[1, 2, 3, 4, 5, 6].map(i => (
+                                            <div key={i} className="product-skeleton">
+                                                <div className="skel-emoji"></div>
+                                                <div className="skel-line w60"></div>
+                                                <div className="skel-line w80"></div>
+                                                <div className="skel-line w40"></div>
+                                            </div>
+                                        ))}
                                     </div>
                                 ) : filteredProducts.length === 0 ? (
                                     <Card variant="elevated">
                                         <div style={{ textAlign: 'center', padding: '3rem' }}>
                                             <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🔍</div>
-                                            <h3>{t('noProductsFound')}</h3>
-                                            <p style={{ color: 'var(--gray-500)' }}>{t('tryDifferentSearch')}</p>
+                                            <h3>{t('noProductsFound') || 'No Products Found'}</h3>
+                                            <p style={{ color: 'var(--gray-500)' }}>{t('tryDifferentSearch') || 'Try a different search or filter'}</p>
                                         </div>
                                     </Card>
                                 ) : (
@@ -202,24 +334,27 @@ export default function ConsumerDashboard() {
                                                 <div className="marketplace-card-header">
                                                     <span className="marketplace-emoji">{product.emoji || '🌿'}</span>
                                                     <div className="marketplace-badges">
-                                                        {product.is_organic && <span className="badge organic">🌱 {t('organic')}</span>}
-                                                        <span className="badge category-badge">{product.category}</span>
+                                                        {product.is_organic && <span className="badge organic">🌱 {t('organic') || 'Organic'}</span>}
+                                                        {product.category && <span className="badge category-badge">{product.category}</span>}
                                                     </div>
                                                 </div>
                                                 <h3 className="marketplace-name">{product.name}</h3>
                                                 <p className="marketplace-farmer">
-                                                    👨‍🌾 {product.farmer_name || 'Farmer'} • 📍 {product.region || 'India'}
+                                                    👨‍🌾 {product.farmer?.name || product.farmer_name || 'Farmer'} • 📍 {product.farmer?.region || product.region || 'India'}
                                                 </p>
                                                 <div className="marketplace-meta">
                                                     <div className="marketplace-price">
                                                         {formatCurrency(product.price)}<span>/{product.unit}</span>
                                                     </div>
                                                     <span className="marketplace-stock">
-                                                        {product.quantity} {product.unit} {t('available')}
+                                                        {product.quantity} {product.unit} {t('available') || 'available'}
                                                     </span>
                                                 </div>
                                                 {product.description && (
                                                     <p className="marketplace-desc">{product.description}</p>
+                                                )}
+                                                {product.created_at && (
+                                                    <p className="marketplace-time">Listed {timeAgo(product.created_at)}</p>
                                                 )}
                                                 <div className="add-to-cart-row">
                                                     <input
@@ -238,9 +373,10 @@ export default function ConsumerDashboard() {
                                                         size="sm"
                                                         icon="🛒"
                                                         onClick={() => addToCart(product.id)}
+                                                        disabled={addingToCart[product.id]}
                                                         style={{ flex: 1 }}
                                                     >
-                                                        {t('addToCart')}
+                                                        {addingToCart[product.id] ? 'Adding...' : (t('addToCart') || 'Add to Cart')}
                                                     </Button>
                                                 </div>
                                             </Card>
@@ -256,25 +392,40 @@ export default function ConsumerDashboard() {
                                     <Card variant="elevated">
                                         <div style={{ textAlign: 'center', padding: '3rem' }}>
                                             <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>📦</div>
-                                            <h3>{t('noOrders')}</h3>
-                                            <p style={{ color: 'var(--gray-500)' }}>{t('startShopping')}</p>
+                                            <h3>{t('noOrders') || 'No Orders Yet'}</h3>
+                                            <p style={{ color: 'var(--gray-500)' }}>{t('startShopping') || 'Start shopping from the marketplace!'}</p>
+                                            <Button variant="primary" style={{ marginTop: '1rem' }} onClick={() => setActiveTab('marketplace')} icon="🛍️">
+                                                Browse Marketplace
+                                            </Button>
                                         </div>
                                     </Card>
                                 ) : (
                                     orders.map(order => (
                                         <Card key={order.id} variant="elevated" className="order-card">
                                             <div className="order-header">
-                                                <span className="order-id">#{order.id}</span>
-                                                <span className={`order-status ${order.status}`}>
-                                                    {order.status}
+                                                <div>
+                                                    <span className="order-id">Order #{order.id}</span>
+                                                    {order.created_at && (
+                                                        <span className="order-time">{timeAgo(order.created_at)}</span>
+                                                    )}
+                                                </div>
+                                                <span className={`order-status ${getStatusClass(order.status)}`}>
+                                                    {formatStatus(order.status)}
                                                 </span>
                                             </div>
-                                            <div className="order-items">
-                                                {order.product_name || 'Product'} × {order.quantity}
+                                            <div className="order-details">
+                                                <div className="order-items">
+                                                    <span className="order-product-emoji">{order.product?.emoji || '🌿'}</span>
+                                                    <span>{order.product_name || order.product?.name || 'Product'}</span>
+                                                    <span className="order-qty">× {order.quantity} {order.unit || ''}</span>
+                                                </div>
+                                                <div className="order-total">
+                                                    {formatCurrency(order.total_price || (order.unit_price * order.quantity) || 0)}
+                                                </div>
                                             </div>
-                                            <div className="order-total">
-                                                {formatCurrency(order.total_price || 0)}
-                                            </div>
+                                            {order.delivery_address && (
+                                                <p className="order-address">📍 {order.delivery_address}</p>
+                                            )}
                                         </Card>
                                     ))
                                 )}
@@ -296,32 +447,35 @@ export default function ConsumerDashboard() {
                     <div className="cart-overlay" onClick={() => setCartOpen(false)} />
                     <div className="cart-panel">
                         <div className="cart-header">
-                            <h2>🛒 {t('cart')} ({cart.length})</h2>
+                            <h2>🛒 {t('cart') || 'Cart'} ({cart.length})</h2>
                             <button className="cart-close" onClick={() => setCartOpen(false)}>✕</button>
                         </div>
                         <div className="cart-items">
                             {cart.length === 0 ? (
                                 <div className="cart-empty">
                                     <div className="cart-empty-icon">🛒</div>
-                                    <p>{t('cartEmpty')}</p>
+                                    <p>{t('cartEmpty') || 'Your cart is empty'}</p>
+                                    <p style={{ fontSize: '.78rem', color: 'var(--gray-400)', marginTop: '.5rem' }}>
+                                        Browse the marketplace to add products
+                                    </p>
                                 </div>
                             ) : (
                                 cart.map(item => (
                                     <div key={item.id} className="cart-item">
-                                        <span className="cart-item-emoji">{item.emoji || '🌿'}</span>
+                                        <span className="cart-item-emoji">{getItemEmoji(item)}</span>
                                         <div className="cart-item-info">
-                                            <h4>{item.product_name || item.name}</h4>
-                                            <p>{item.quantity} × {formatCurrency(item.price)}</p>
+                                            <h4>{getItemName(item)}</h4>
+                                            <p>{item.quantity} × {formatCurrency(getItemPrice(item))}</p>
                                         </div>
                                         <div className="cart-item-actions">
                                             <span className="cart-item-price">
-                                                {formatCurrency(item.price * item.quantity)}
+                                                {formatCurrency(getItemPrice(item) * (item.quantity || 1))}
                                             </span>
                                             <button
                                                 className="cart-item-remove"
                                                 onClick={() => removeFromCart(item.id)}
                                             >
-                                                ✕ {t('remove')}
+                                                ✕ {t('remove') || 'Remove'}
                                             </button>
                                         </div>
                                     </div>
@@ -331,11 +485,18 @@ export default function ConsumerDashboard() {
                         {cart.length > 0 && (
                             <div className="cart-footer">
                                 <div className="cart-total">
-                                    <span>{t('total')}</span>
+                                    <span>{t('total') || 'Total'}</span>
                                     <span className="cart-total-amount">{formatCurrency(cartTotal)}</span>
                                 </div>
-                                <Button variant="primary" size="lg" fullWidth icon="✨" onClick={placeOrder}>
-                                    {t('placeOrder')}
+                                <Button
+                                    variant="primary"
+                                    size="lg"
+                                    fullWidth
+                                    icon="✨"
+                                    onClick={placeOrder}
+                                    disabled={placingOrder}
+                                >
+                                    {placingOrder ? 'Placing Order...' : (t('placeOrder') || 'Place Order')}
                                 </Button>
                             </div>
                         )}

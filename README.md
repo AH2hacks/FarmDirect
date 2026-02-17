@@ -1,78 +1,172 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white" />
-  <img src="https://img.shields.io/badge/Flask-3.0+-000000?style=for-the-badge&logo=flask&logoColor=white" />
-  <img src="https://img.shields.io/badge/React-18.2-61DAFB?style=for-the-badge&logo=react&logoColor=black" />
-  <img src="https://img.shields.io/badge/Vite-5.0-646CFF?style=for-the-badge&logo=vite&logoColor=white" />
-  <img src="https://img.shields.io/badge/Firebase-Auth-FFCA28?style=for-the-badge&logo=firebase&logoColor=black" />
-  <img src="https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" />
+  <img src="https://img.shields.io/badge/FarmDirect-AI%20Marketplace-2E7D32?style=for-the-badge&logo=sprout&logoColor=white" alt="FarmDirect Banner" />
 </p>
 
-# 🌾 FarmDirect — AI-Based Direct Marketplace for Farmers
+<h1 align="center">🌾 FarmDirect — AI-Powered Direct Marketplace for Farmers</h1>
 
-**FarmDirect** is a full-stack web application that connects farmers directly with consumers, eliminating middlemen through an AI-powered marketplace. It features smart price recommendations, demand forecasting, real-time logistics tracking, integrated payments, and a multilingual AI chatbot assistant.
+<p align="center">
+  <em>Bridging the gap between farmers and consumers through AI-driven pricing, smart logistics, and real-time market insights.</em>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Flask-3.0+-black?style=flat-square&logo=flask" />
+  <img src="https://img.shields.io/badge/React-18.2-61DAFB?style=flat-square&logo=react" />
+  <img src="https://img.shields.io/badge/Vite-5.0-646CFF?style=flat-square&logo=vite" />
+  <img src="https://img.shields.io/badge/Firebase-Auth-FFCA28?style=flat-square&logo=firebase" />
+  <img src="https://img.shields.io/badge/PostgreSQL-Supabase-336791?style=flat-square&logo=postgresql" />
+  <img src="https://img.shields.io/badge/scikit--learn-ML-F7931E?style=flat-square&logo=scikitlearn" />
+  <img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=flat-square&logo=docker" />
+  <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" />
+</p>
 
 ---
 
-## 📑 Table of Contents
+## 📋 Table of Contents
 
-- [Features](#-features)
+- [Overview](#-overview)
+- [Key Features](#-key-features)
 - [Tech Stack](#-tech-stack)
+- [Architecture](#-architecture)
 - [Project Structure](#-project-structure)
-- [Prerequisites](#-prerequisites)
 - [Getting Started](#-getting-started)
-  - [1. Clone the Repository](#1-clone-the-repository)
-  - [2. Backend Setup (Flask)](#2-backend-setup-flask)
-  - [3. Frontend Setup (React + Vite)](#3-frontend-setup-react--vite)
-  - [4. Run the Application](#4-run-the-application)
-  - [Quick Start (TL;DR)](#quick-start-tldr)
 - [Environment Variables](#-environment-variables)
-- [API Endpoints](#-api-endpoints)
-- [Docker Deployment](#-docker-deployment)
+- [API Reference](#-api-reference)
+- [AI / Machine Learning](#-ai--machine-learning)
+- [Frontend Pages](#-frontend-pages)
+- [Deployment](#-deployment)
+- [Screenshots](#-screenshots)
 - [Contributing](#-contributing)
 - [License](#-license)
 
 ---
 
-## ✨ Features
+## 🌟 Overview
 
-### For Farmers 👨‍🌾
-- **Product Management** — List, edit, and manage crop listings with images
-- **AI Price Recommendations** — ML-powered optimal pricing suggestions
-- **Market Insights** — Real-time market trends, demand forecasting, and weather data
-- **Logistics Tracking** — Track shipments from farm to buyer in real-time
-- **Payment Dashboard** — View earnings, pending payments, and transaction history
-- **Government Schemes** — Browse and apply for agricultural subsidies and schemes
-- **Export Guidance** — Step-by-step export documentation and compliance help
-- **Video Tutorials** — Farming best practices and platform usage guides
+**FarmDirect** is a full-stack AI-powered marketplace that directly connects **farmers** with **consumers**, eliminating middlemen and ensuring fair pricing. The platform leverages machine learning for dynamic price recommendations, demand forecasting, and smart buyer-seller matching — all wrapped in a modern, multilingual, mobile-friendly interface.
 
-### For Consumers 🛒
-- **Marketplace** — Browse fresh produce directly from verified farmers
-- **Smart Search & Filters** — Search by crop, region, price, organic certification
-- **Shopping Cart & Orders** — Add to cart, checkout, and track orders
-- **Order History** — View past orders and reorder
+### 🎯 Problem Statement
 
-### Platform-Wide 🌐
-- **AI Voice Assistant** — Chat and voice-based assistant for help and navigation
-- **Multilingual Support** — English, Hindi, Marathi, Tamil, Telugu, Kannada, Bengali
-- **Firebase Authentication** — Secure login/signup with email/password
-- **Role-Based Access** — Separate dashboards for Farmer, Consumer, and Admin
-- **Admin Panel** — User management, platform analytics, system monitoring
-- **Responsive Design** — Works on desktop, tablet, and mobile devices
+Indian farmers often lose **20–40%** of their revenue to intermediaries. FarmDirect solves this by providing:
+
+- A **direct marketplace** where farmers list produce and consumers buy at fair prices.
+- **AI-driven pricing** that suggests optimal prices based on crop type, region, season, and quantity.
+- **Real-time logistics** with route calculation, cost estimation, and delivery tracking.
+- **Government scheme discovery** so farmers never miss beneficial subsidies.
 
 ---
 
-## 🛠 Tech Stack
+## ✨ Key Features
 
-| Layer | Technology |
-|---|---|
-| **Frontend** | React 18, Vite 5, React Router 6, Axios |
-| **Styling** | Vanilla CSS with custom design system (CSS variables) |
-| **Backend** | Flask 3, Flask-SQLAlchemy, Flask-Migrate, Flask-CORS |
-| **Database** | PostgreSQL (Supabase) / SQLite (local dev) |
-| **Authentication** | Firebase Auth + Firebase Admin SDK |
-| **AI/ML** | scikit-learn, NumPy, joblib |
-| **Payments** | Razorpay API |
-| **Deployment** | Docker, Gunicorn |
+### 👨‍🌾 For Farmers
+| Feature | Description |
+|---------|-------------|
+| **Product Management** | Add, edit, delete produce listings with pricing, quantity, and category |
+| **AI Price Suggestions** | ML-powered optimal pricing based on crop, region, season, and volume |
+| **Market Insights** | 7-day demand forecasts, price trends, and regional analytics |
+| **Weather Dashboard** | Real-time weather data with farming advisories (OpenWeatherMap API) |
+| **Government Schemes** | Curated database of 32+ government schemes (PM-KISAN, PMFBY, etc.) |
+| **Export Guidance** | International trade regulations, documentation, and compliance info |
+| **Logistics & Transportation** | Route calculator with real driving distances (LocationIQ), cost estimates, and delivery tracking |
+| **UPI Payments** | Receive payments directly via UPI with transaction tracking |
+| **Tutorials** | Embedded video tutorials for modern farming techniques |
+
+### 🛒 For Consumers (Buyers)
+| Feature | Description |
+|---------|-------------|
+| **Marketplace Browsing** | Search, filter, and sort fresh produce by category, price, and region |
+| **Shopping Cart** | Add items, update quantities, and checkout seamlessly |
+| **Smart Matching** | AI recommends products based on purchase history and preferences |
+| **Order Management** | Track orders from placement to delivery in real time |
+| **UPI Payments** | Pay directly via UPI deep links |
+
+### 🔐 For Admins
+| Feature | Description |
+|---------|-------------|
+| **Analytics Dashboard** | Platform-wide stats — users, revenue, orders, and growth metrics |
+| **User Management** | View and manage farmer/consumer accounts |
+| **Transaction Monitoring** | Track all payment transactions with status filtering |
+| **AI Model Metrics** | Monitor ML model performance (R² score, MAE, RMSE) |
+| **System Health** | Real-time system health checks (DB, uptime, memory) |
+
+### 🌐 Platform-Wide
+- 🌍 **Multilingual Support** — English, Hindi, Tamil, Malayalam, Kannada, Telugu
+- 🎙️ **Voice Assistant** — Accessibility-first voice navigation
+- 🔒 **Firebase Authentication** — Secure email/password & Google sign-in
+- 📱 **Fully Responsive** — Mobile-first design across all pages
+- 🐳 **Docker Ready** — One-command containerized deployment
+
+---
+
+## 🛠️ Tech Stack
+
+### Backend
+| Technology | Purpose |
+|------------|---------|
+| **Python 3.11+** | Core backend language |
+| **Flask 3.0+** | Lightweight REST API framework |
+| **SQLAlchemy** | ORM for database operations |
+| **PostgreSQL (Supabase)** | Production database |
+| **SQLite** | Local development database |
+| **Firebase Admin SDK** | JWT token verification & authentication |
+| **scikit-learn** | Machine learning models (RandomForest) |
+| **Gunicorn** | Production WSGI server |
+
+### Frontend
+| Technology | Purpose |
+|------------|---------|
+| **React 18.2** | UI library with hooks & context API |
+| **Vite 5.0** | Lightning-fast dev server & bundler |
+| **React Router 6** | Client-side routing with protected routes |
+| **Axios** | HTTP client for API calls |
+| **Firebase SDK** | Client-side authentication |
+| **Vanilla CSS** | Custom styling with CSS variables & animations |
+
+### External APIs
+| API | Purpose |
+|-----|---------|
+| **Firebase Auth** | User authentication (email/password, Google) |
+| **LocationIQ** | Geocoding, reverse geocoding, driving routes |
+| **OpenWeatherMap** | Real-time weather data & farming advisories |
+
+### DevOps
+| Tool | Purpose |
+|------|---------|
+| **Docker** | Containerized deployment |
+| **Gunicorn** | Multi-worker production server |
+| **GitHub Actions** | CI/CD (optional) |
+
+---
+
+## 🏗️ Architecture
+
+```
+┌─────────────────┐       ┌──────────────────────┐       ┌──────────────────┐
+│                 │       │                      │       │                  │
+│  React Frontend │◄─────►│  Flask REST API       │◄─────►│  PostgreSQL DB   │
+│  (Vite + React) │  HTTP │  (Blueprints)        │  ORM  │  (Supabase)      │
+│                 │       │                      │       │                  │
+└─────────────────┘       └──────────┬───────────┘       └──────────────────┘
+                                     │
+                          ┌──────────┴───────────┐
+                          │                      │
+                    ┌─────┴─────┐          ┌─────┴─────┐
+                    │ Firebase  │          │ AI/ML     │
+                    │ Auth SDK  │          │ Engine    │
+                    │           │          │ (sklearn) │
+                    └───────────┘          └───────────┘
+```
+
+### Backend Blueprint Architecture
+
+```
+/api/auth/*          → auth_bp         (register, login, profile, language)
+/api/products/*      → marketplace_bp  (CRUD products, cart, schemes, transport)
+/api/orders/*        → orders_bp       (order lifecycle & state machine)
+/api/ai/*            → ai_bp           (price suggestion, forecast, matching, weather)
+/api/logistics/*     → logistics_bp    (geocoding, routing, tracking)
+/api/payments/*      → payments_bp     (UPI payment initiation & verification)
+/api/admin/*         → admin_bp        (dashboard analytics, user mgmt, health)
+```
 
 ---
 
@@ -80,355 +174,379 @@
 
 ```
 farmdirect/
-├── app/                          # Flask backend
-│   ├── __init__.py               # App factory
-│   ├── config.py                 # Configuration
-│   ├── extensions.py             # Flask extensions
-│   ├── auth/                     # Authentication routes & utils
-│   ├── marketplace/              # Product listing routes
-│   ├── orders/                   # Order management
-│   ├── ai/                       # AI engines (price, forecast, matching)
-│   ├── logistics/                # Logistics & delivery tracking
-│   ├── payments/                 # Razorpay payment integration
-│   ├── admin/                    # Admin panel routes
-│   └── models/                   # SQLAlchemy models
-│       ├── user.py
-│       ├── product.py
-│       ├── order.py
-│       ├── cart.py
-│       ├── transaction.py
-│       ├── logistics.py
-│       └── scheme.py
+├── app/                              # Flask backend application
+│   ├── __init__.py                   # Application factory (create_app)
+│   ├── config.py                     # Configuration classes (Dev/Prod/Test)
+│   ├── extensions.py                 # Flask extensions (SQLAlchemy, CORS, etc.)
+│   ├── schemes_data.py              # 32+ curated government schemes database
+│   ├── auth/                         # Authentication module
+│   │   ├── routes.py                 # Register, login, profile, language endpoints
+│   │   └── decorators.py            # @firebase_token_required, @role_required
+│   ├── marketplace/                  # Marketplace module
+│   │   └── routes.py                 # Products CRUD, cart, schemes, transport
+│   ├── orders/                       # Order management module
+│   │   └── routes.py                 # Order lifecycle with state machine
+│   ├── ai/                           # AI/ML module
+│   │   ├── routes.py                 # AI API endpoints
+│   │   ├── price_engine.py           # ML price recommendation engine
+│   │   ├── forecast_engine.py        # 7-day demand forecasting
+│   │   └── matching_engine.py        # Smart buyer-seller matching
+│   ├── logistics/                    # Logistics module
+│   │   ├── routes.py                 # Route calculation, tracking, geocoding
+│   │   └── utils.py                  # Haversine, cost estimation, providers
+│   ├── payments/                     # Payments module
+│   │   ├── routes.py                 # UPI payment endpoints
+│   │   └── utils.py                  # UPI deep link & transaction ID generation
+│   ├── admin/                        # Admin module
+│   │   └── routes.py                 # Analytics, user mgmt, system health
+│   └── models/                       # SQLAlchemy models
+│       ├── user.py                   # User model (farmer/consumer/admin)
+│       ├── product.py                # Product listings
+│       ├── order.py                  # Orders with state machine
+│       ├── cart.py                   # Shopping cart items
+│       ├── transaction.py           # Payment transactions
+│       ├── logistics.py             # Delivery tracking
+│       └── scheme.py                # Government schemes
 │
-├── ai_models/                    # Pre-trained AI models (included)
-│   ├── price_model.pkl           # Price recommendation model
-│   └── metrics_log.json          # Training metrics
-│
-├── farmdirect_frontend/
-│   └── farmdirect_frontend/      # React + Vite frontend
+├── farmdirect_frontend/             # React frontend
+│   └── farmdirect_frontend/
 │       ├── src/
-│       │   ├── components/       # Reusable UI components
-│       │   │   ├── Navbar/
-│       │   │   ├── Footer/
-│       │   │   ├── Sidebar/
-│       │   │   ├── Button/
-│       │   │   ├── Card/
-│       │   │   └── VoiceAssistant/
-│       │   ├── pages/            # Route pages
-│       │   │   ├── Landing/
-│       │   │   ├── Login/
-│       │   │   ├── FarmerDashboard/
-│       │   │   ├── ConsumerDashboard/
-│       │   │   ├── ProductListing/
-│       │   │   ├── MarketInsights/
-│       │   │   ├── Logistics/
-│       │   │   ├── Payments/
-│       │   │   ├── AdminPanel/
-│       │   │   └── ... (more pages)
-│       │   ├── context/          # React contexts (Auth, Language)
-│       │   ├── config/           # Firebase config
-│       │   ├── services/         # API service layer
-│       │   ├── i18n/             # Translations
-│       │   ├── index.css         # Global design system
-│       │   ├── main.jsx          # App entry point
-│       │   └── App.jsx           # Routes & layout
-│       ├── .env                  # Firebase config (included)
-│       ├── index.html
-│       ├── vite.config.js
-│       └── package.json
+│       │   ├── App.jsx               # Main app with routing
+│       │   ├── main.jsx              # React entry point
+│       │   ├── index.css             # Global styles & CSS variables
+│       │   ├── components/           # Reusable UI components
+│       │   │   ├── Navbar/           # Navigation bar with language selector
+│       │   │   ├── Sidebar/          # Dashboard sidebar navigation
+│       │   │   ├── Footer/           # App footer
+│       │   │   ├── Button/           # Reusable button component
+│       │   │   ├── Card/             # Reusable card component
+│       │   │   ├── ProtectedRoute/   # Auth guard for protected pages
+│       │   │   └── VoiceAssistant/   # Accessibility voice assistant
+│       │   ├── pages/                # Application pages
+│       │   │   ├── Landing/          # Public landing page
+│       │   │   ├── Login/            # Firebase authentication
+│       │   │   ├── FarmerRegister/   # Farmer registration
+│       │   │   ├── BuyerRegister/    # Consumer registration
+│       │   │   ├── FarmerDashboard/  # Farmer main dashboard
+│       │   │   ├── ConsumerDashboard/# Consumer marketplace & cart
+│       │   │   ├── ProductListing/   # Farmer product management
+│       │   │   ├── MarketInsights/   # AI market analytics
+│       │   │   ├── Logistics/        # Route calculator & tracking
+│       │   │   ├── Payments/         # UPI payment interface
+│       │   │   ├── Tutorials/        # Video tutorial library
+│       │   │   ├── Schemes/          # Government schemes browser
+│       │   │   ├── ExportGuidance/   # Export trade guidance
+│       │   │   ├── AdminPanel/       # Admin analytics dashboard
+│       │   │   ├── Profile/          # User profile management
+│       │   │   └── NotFound/         # 404 error page
+│       │   ├── context/              # React context providers
+│       │   ├── services/             # API service layer (Axios)
+│       │   ├── config/               # Firebase config
+│       │   └── i18n/                 # Internationalization strings
+│       ├── package.json              # Frontend dependencies
+│       └── vite.config.js            # Vite configuration
 │
-├── .env                          # Backend config (included)
-├── firebase-service-account.json # ⬅ Add manually (see setup step 2c)
-├── run.py                        # Backend entry point
-├── seed_data.py                  # Database seed script
-├── train_models.py               # AI model training script
-├── requirements.txt              # Python dependencies
-├── Dockerfile                    # Docker configuration
-└── .gitignore
+├── ai_models/                        # Trained ML model artifacts
+│   ├── price_model.pkl               # Trained price recommendation model
+│   └── metrics_log.json              # Model performance history
+│
+├── train_models.py                   # AI model training script
+├── seed_data.py                      # Database seeding script
+├── run.py                            # Flask application entry point
+├── requirements.txt                  # Python dependencies
+├── Dockerfile                        # Docker container definition
+├── .env                              # Environment variables (not committed)
+└── .gitignore                        # Git ignore rules
 ```
-
-> **Note:** All config files are included. You only need to add `firebase-service-account.json` and your Firebase API key (see setup steps).
-
----
-
-## 📋 Prerequisites
-
-Before you begin, make sure you have the following installed:
-
-| Requirement | Version | Download |
-|---|---|---|
-| **Python** | 3.11 or higher | [python.org](https://www.python.org/downloads/) |
-| **Node.js** | 18 or higher | [nodejs.org](https://nodejs.org/) |
-| **npm** | 9 or higher | Comes with Node.js |
-| **Git** | Latest | [git-scm.com](https://git-scm.com/) |
-
-**Optional:**
-- **PostgreSQL** — If using a local database instead of Supabase
-- **Docker** — For containerized deployment
 
 ---
 
 ## 🚀 Getting Started
 
-Almost everything is pre-configured. You just need to install dependencies and add two Firebase credentials.
+### Prerequisites
+
+- **Python 3.11+** — [Download](https://www.python.org/downloads/)
+- **Node.js 18+** — [Download](https://nodejs.org/)
+- **Git** — [Download](https://git-scm.com/)
+- **Firebase Project** — [Firebase Console](https://console.firebase.google.com/)
 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/AH2hacks/Farm-Direct.git
-cd Farm-Direct
+git clone https://github.com/AH2hacks/FarmDirect.git
+cd FarmDirect
 ```
 
----
+### 2. Backend Setup
 
-### 2. Backend Setup (Flask)
-
-#### a) Create a Python virtual environment
-
-**Windows:**
 ```bash
+# Create virtual environment
 python -m venv venv
+
+# Activate (Windows)
 venv\Scripts\activate
-```
 
-**macOS / Linux:**
-```bash
-python3 -m venv venv
+# Activate (macOS/Linux)
 source venv/bin/activate
-```
 
-#### b) Install Python dependencies
-
-```bash
+# Install dependencies
 pip install -r requirements.txt
 ```
 
-#### c) Setup Firebase (only manual step)
+### 3. Configure Environment Variables
 
-The backend `.env` is already included with all config values. You just need to add the Firebase service account file:
+Create a `.env` file in the root directory:
 
-1. Go to the [Firebase Console](https://console.firebase.google.com/) → Select the project **farm-direct-f2c3a**
-2. Go to **Project Settings** → **Service Accounts** → **Generate New Private Key**
-3. Save the downloaded JSON file as `firebase-service-account.json` in the project root folder
+```env
+# Flask
+FLASK_ENV=development
+SECRET_KEY=your-secret-key
 
-> **Note:** The `.env` file with database URL, Razorpay keys, and all other config is already included — no changes needed.
+# Database (use SQLite for local, PostgreSQL for production)
+DATABASE_URL=sqlite:///farmdirect.db
+# DATABASE_URL=postgresql://user:password@host:port/dbname
 
-#### d) Seed the database (optional)
+# Firebase
+FIREBASE_SERVICE_ACCOUNT_KEY=firebase-service-account.json
+# FIREBASE_CREDENTIALS_JSON=<json-string-for-production>
 
-The database tables are automatically created when the Flask app starts. To populate it with sample data:
+# External APIs
+LOCATIONIQ_API_KEY=your-locationiq-key
+OPENWEATHERMAP_API_KEY=your-openweathermap-key
+
+# UPI
+UPI_VPA=your-upi-id@bank
+MERCHANT_NAME=FarmDirect
+
+# CORS
+CORS_ORIGINS=http://localhost:3000,http://localhost:5173
+```
+
+### 4. Train AI Models
 
 ```bash
-python seed_data.py
+python train_models.py
 ```
 
----
-
-### 3. Frontend Setup (React + Vite)
-
-#### a) Navigate to the frontend directory
+### 5. Start the Backend Server
 
 ```bash
-cd farmdirect_frontend/farmdirect_frontend
-```
-
-#### b) Install Node.js dependencies
-
-```bash
-npm install
-```
-
-#### c) Add your Firebase API Key
-
-The frontend `.env` is included with all Firebase config **except** the API key (removed for security). Open `farmdirect_frontend/farmdirect_frontend/.env` and replace the placeholder:
-
-```
-VITE_FIREBASE_API_KEY=your-actual-firebase-api-key
-```
-
-Get it from [Firebase Console](https://console.firebase.google.com/) → **Project Settings** → **General** → **Your Apps** → **Web App**.
-
----
-
-### 4. Run the Application
-
-You need **two terminal windows** — one for the backend and one for the frontend.
-
-#### Terminal 1 — Start the Backend
-
-```bash
-# From the project root (farmdirect/)
-# Activate virtual environment first if not already active
-
-# Windows:
-venv\Scripts\activate
-
-# macOS/Linux:
-source venv/bin/activate
-
-# Start the Flask server
 python run.py
+# Server runs at http://localhost:5000
 ```
 
-The backend will start at: **http://localhost:5000**
-
-#### Terminal 2 — Start the Frontend
+### 6. Frontend Setup
 
 ```bash
-# From the frontend directory
 cd farmdirect_frontend/farmdirect_frontend
 
-# Start the Vite dev server
-npm run dev
-```
-
-The frontend will start at: **http://localhost:3000**
-
-#### ✅ Open the App
-
-Open your browser and go to **http://localhost:3000** — the app should be running!
-
-> **Note:** The Vite dev server automatically proxies `/api` requests to the Flask backend (configured in `vite.config.js`), so both servers work seamlessly together during development.
-
----
-
-### Quick Start (TL;DR)
-
-```bash
-# Clone
-git clone https://github.com/AH2hacks/Farm-Direct.git
-cd Farm-Direct
-
-# Backend
-python -m venv venv
-venv\Scripts\activate          # Windows (use source venv/bin/activate on Mac/Linux)
-pip install -r requirements.txt
-# Add firebase-service-account.json (see step 2c above)
-python run.py                   # Terminal 1 → http://localhost:5000
-
-# Frontend (new terminal)
-cd farmdirect_frontend/farmdirect_frontend
+# Install dependencies
 npm install
-# Edit .env → add your VITE_FIREBASE_API_KEY
-npm run dev                     # Terminal 2 → http://localhost:3000
+
+# Start development server
+npm run dev
+# Frontend runs at http://localhost:5173
 ```
 
----
+### 7. Open in Browser
 
-## 🔐 Environment Variables
-
-> **All `.env` files are included in the repo** with real values. You only need to add two things manually:
-> 1. `firebase-service-account.json` in project root
-> 2. `VITE_FIREBASE_API_KEY` in the frontend `.env`
-
-### Backend (`.env` in project root) — ✅ Included
-
-| Variable | Description | Included |
-|---|---|---|
-| `SECRET_KEY` | Flask secret key for session security | ✅ |
-| `DATABASE_URL` | PostgreSQL connection string (Supabase) | ✅ |
-| `FIREBASE_SERVICE_ACCOUNT_KEY` | Path to Firebase service account JSON | ✅ |
-| `RAZORPAY_KEY_ID` | Razorpay API key ID | ✅ |
-| `RAZORPAY_KEY_SECRET` | Razorpay API secret | ✅ |
-| `OPENWEATHERMAP_API_KEY` | OpenWeatherMap API key for weather data | ✅ |
-| `AI_MODELS_DIR` | Directory for AI model files | ✅ |
-| `CORS_ORIGINS` | Allowed CORS origins | ✅ |
-
-### Frontend (`.env` in `farmdirect_frontend/farmdirect_frontend/`) — ✅ Mostly Included
-
-| Variable | Description | Included |
-|---|---|---|
-| `VITE_FIREBASE_API_KEY` | Firebase Web API Key | ⬅ **Add manually** |
-| `VITE_FIREBASE_AUTH_DOMAIN` | Firebase Auth Domain | ✅ |
-| `VITE_FIREBASE_PROJECT_ID` | Firebase Project ID | ✅ |
-| `VITE_FIREBASE_STORAGE_BUCKET` | Firebase Storage Bucket | ✅ |
-| `VITE_FIREBASE_MESSAGING_SENDER_ID` | Firebase Messaging Sender ID | ✅ |
-| `VITE_FIREBASE_APP_ID` | Firebase App ID | ✅ |
-| `VITE_API_BASE_URL` | Backend API URL | ✅ |
+Navigate to `http://localhost:5173` and register as a **Farmer** or **Consumer** to explore the platform!
 
 ---
 
-## 📡 API Endpoints
+## 🔑 Environment Variables
 
-### Authentication
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/auth/register` | Register a new user |
-| `POST` | `/api/auth/login` | Login and get user profile |
-| `GET` | `/api/auth/profile` | Get current user profile |
-| `PUT` | `/api/auth/profile` | Update user profile |
-
-### Marketplace
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/products` | List all products |
-| `POST` | `/api/products` | Create a new product (Farmer) |
-| `PUT` | `/api/products/:id` | Update a product |
-| `DELETE` | `/api/products/:id` | Delete a product |
-
-### Orders
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/orders` | Place a new order |
-| `GET` | `/api/orders` | Get user's orders |
-
-### AI Services
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/ai/price-suggestion` | Get AI price recommendation |
-| `POST` | `/api/ai/chatbot` | Chat with AI assistant |
-| `GET` | `/api/ai/forecast` | Get demand forecast |
-
-### Logistics
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/logistics/providers` | List transport providers |
-| `GET` | `/api/logistics/track/:id` | Track a delivery |
-
-### Payments
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/payments/create-order` | Create Razorpay order |
-| `POST` | `/api/payments/verify` | Verify payment |
-| `GET` | `/api/payments/history` | Payment history |
-
-### Admin
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/admin/stats` | Platform statistics |
-| `GET` | `/api/admin/users` | List all users |
-| `PUT` | `/api/admin/users/:id/verify` | Verify a farmer |
-
-### Health Check
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/health` | API health status |
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `FLASK_ENV` | No | `development` | `development`, `production`, or `testing` |
+| `SECRET_KEY` | Yes | `fallback-secret-key` | Flask secret key for sessions |
+| `DATABASE_URL` | Yes | `sqlite:///farmdirect.db` | Database connection URI |
+| `FIREBASE_SERVICE_ACCOUNT_KEY` | Yes | — | Path to Firebase service account JSON |
+| `FIREBASE_CREDENTIALS_JSON` | No | — | Firebase creds as JSON string (production) |
+| `LOCATIONIQ_API_KEY` | No | — | LocationIQ API key for geocoding/routing |
+| `OPENWEATHERMAP_API_KEY` | No | — | OpenWeatherMap API key for weather data |
+| `UPI_VPA` | No | `farmdirect@upi` | Merchant UPI VPA for payments |
+| `MERCHANT_NAME` | No | `FarmDirect` | UPI merchant display name |
+| `CORS_ORIGINS` | No | `http://localhost:3000` | Allowed CORS origins (comma-separated) |
+| `AI_MODELS_DIR` | No | `ai_models` | Directory for trained ML model files |
+| `DEFAULT_LANGUAGE` | No | `en` | Default language code |
 
 ---
 
-## 🐳 Docker Deployment
+## 📡 API Reference
 
-### Build and run with Docker
+### Authentication (`/api/auth`)
+
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `POST` | `/api/auth/register` | 🔑 Firebase | Complete registration with role & profile |
+| `POST` | `/api/auth/login` | 🔑 Firebase | Verify token & get user profile |
+| `GET` | `/api/auth/profile` | 🔑 Firebase | Get current user profile |
+| `PUT` | `/api/auth/profile` | 🔑 Firebase | Update profile info |
+| `PUT` | `/api/auth/language` | 🔑 Firebase | Update preferred language |
+
+### Marketplace (`/api`)
+
+| Method | Endpoint | Auth | Role | Description |
+|--------|----------|------|------|-------------|
+| `POST` | `/api/products` | 🔑 | Farmer | Add new product |
+| `PUT` | `/api/products/:id` | 🔑 | Farmer | Update product |
+| `DELETE` | `/api/products/:id` | 🔑 | Farmer | Delete product |
+| `GET` | `/api/products/mine` | 🔑 | Farmer | List farmer's products |
+| `GET` | `/api/marketplace` | 🔑 | — | Browse all products |
+| `GET` | `/api/marketplace/search` | 🔑 | — | Search products |
+| `GET` | `/api/products/:id` | 🔑 | — | Get product details |
+| `GET` | `/api/cart` | 🔑 | Consumer | Get cart items |
+| `POST` | `/api/cart` | 🔑 | Consumer | Add to cart |
+| `PUT` | `/api/cart/:id` | 🔑 | Consumer | Update cart quantity |
+| `DELETE` | `/api/cart/:id` | 🔑 | Consumer | Remove from cart |
+| `DELETE` | `/api/cart` | 🔑 | Consumer | Clear cart |
+| `GET` | `/api/schemes` | 🔑 | — | Get government schemes |
+| `GET` | `/api/transport-partners` | 🔑 | — | Get logistics partners |
+
+### Orders (`/api/orders`)
+
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `POST` | `/api/orders` | 🔑 | Place an order |
+| `POST` | `/api/orders/from-cart` | 🔑 | Convert cart to orders |
+| `GET` | `/api/orders` | 🔑 | List user's orders |
+| `GET` | `/api/orders/:id` | 🔑 | Get order details |
+| `PATCH` | `/api/orders/:id/confirm` | 🔑 | Farmer confirms order |
+| `PATCH` | `/api/orders/:id/status` | 🔑 | Update order status |
+
+### AI Engine (`/api/ai`)
+
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `GET` | `/api/ai/price-suggestion` | 🔑 | AI price recommendation |
+| `GET` | `/api/ai/forecast` | 🔑 | 7-day demand forecast |
+| `GET` | `/api/ai/match` | 🔑 | Smart buyer-seller matching |
+| `GET` | `/api/ai/weather` | 🔑 | Weather with farming advisory |
+
+### Logistics (`/api/logistics`)
+
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `POST` | `/api/logistics/calculate` | 🔑 | Calculate route, cost & ETA |
+| `POST` | `/api/logistics/geocode` | 🔑 | Geocode address to coordinates |
+| `POST` | `/api/logistics/assign` | 🔑 | Assign logistics to an order |
+| `GET` | `/api/logistics/track/:id` | 🔑 | Track delivery status |
+| `PATCH` | `/api/logistics/track/:id` | 🔑 | Update delivery status |
+| `GET` | `/api/logistics/providers` | 🔑 | List logistics providers |
+| `GET` | `/api/logistics/map-config` | — | Get map tile config |
+
+### Payments (`/api/payments`)
+
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `POST` | `/api/payments/create-order` | 🔑 | Initiate UPI payment |
+| `POST` | `/api/payments/verify` | 🔑 | Verify UPI payment |
+| `GET` | `/api/payments/:order_id` | 🔑 | Get payment status |
+
+### Admin (`/api/admin`)
+
+| Method | Endpoint | Auth | Role | Description |
+|--------|----------|------|------|-------------|
+| `GET` | `/api/admin/dashboard` | 🔑 | Admin | Overview stats |
+| `GET` | `/api/admin/users` | 🔑 | Admin | User management |
+| `GET` | `/api/admin/transactions` | 🔑 | Admin | Transaction analytics |
+| `GET` | `/api/admin/ai-metrics` | 🔑 | Admin | AI model performance |
+| `GET` | `/api/admin/health` | 🔑 | Admin | System health check |
+
+---
+
+## 🤖 AI / Machine Learning
+
+### Price Recommendation Engine
+
+FarmDirect uses a **RandomForest Regressor** pipeline to suggest optimal crop prices:
+
+```
+Input Features → OneHotEncoder → RandomForestRegressor → Predicted Price (₹/kg)
+```
+
+| Feature | Description |
+|---------|-------------|
+| `crop_index` | Encoded crop type (16 categories) |
+| `region_index` | Encoded region (12 regions) |
+| `season` | Season of the year (5 seasons) |
+| `quantity` | Volume in kg (affects bulk pricing) |
+
+**Training:**
+```bash
+python train_models.py
+```
+
+**Performance Gate:** Model is saved only if **R² ≥ 0.70** (accuracy threshold). Historical metrics are logged in `ai_models/metrics_log.json`.
+
+### Demand Forecasting
+
+Generates 7-day (up to 30-day) demand forecasts for any crop, using trend analysis with seasonal factors and random market variation.
+
+### Smart Matching
+
+Matches consumers with relevant products based on:
+- Purchase history
+- Regional preferences
+- Category affinity
+- Product freshness and availability
+
+---
+
+## 🖥️ Frontend Pages
+
+| Route | Page | Access |
+|-------|------|--------|
+| `/` | Landing Page | Public |
+| `/login` | Login (Firebase Auth) | Public |
+| `/farmer/register` | Farmer Registration | Public |
+| `/buyer/register` | Consumer Registration | Public |
+| `/farmer/dashboard` | Farmer Dashboard | 🔒 Farmer |
+| `/farmer/products` | Product Management | 🔒 Farmer |
+| `/farmer/market-insights` | AI Market Analytics | 🔒 Farmer |
+| `/farmer/logistics` | Logistics & Routing | 🔒 Farmer |
+| `/farmer/payments` | Payment History | 🔒 Farmer |
+| `/farmer/tutorials` | Video Tutorials | 🔒 Farmer |
+| `/farmer/schemes` | Government Schemes | 🔒 Farmer |
+| `/farmer/export-guidance` | Export Trade Guidance | 🔒 Farmer |
+| `/buyer/dashboard` | Consumer Marketplace | 🔒 Consumer |
+| `/profile` | User Profile | 🔒 All Roles |
+| `/admin` | Admin Analytics | 🔒 Admin |
+
+---
+
+## 🐳 Deployment
+
+### Docker
 
 ```bash
-# Build the Docker image
-docker build -t farmdirect-api .
+# Build the image
+docker build -t farmdirect .
 
 # Run the container
-docker run -d \
-  --name farmdirect \
-  -p 5000:5000 \
-  --env-file .env \
-  farmdirect-api
+docker run -p 5000:5000 \
+  -e DATABASE_URL=postgresql://user:pass@host/db \
+  -e FIREBASE_CREDENTIALS_JSON='<json-string>' \
+  -e LOCATIONIQ_API_KEY=your-key \
+  -e OPENWEATHERMAP_API_KEY=your-key \
+  farmdirect
 ```
 
-### Build the frontend for production
+### Production Deployment (Render / Railway / Fly.io)
+
+1. Push code to GitHub
+2. Connect your repo to [Render](https://render.com) / [Railway](https://railway.app)
+3. Set environment variables in the dashboard
+4. Deploy — the `Dockerfile` and `gunicorn` config handle the rest
+
+### Frontend Deployment (Vercel / Netlify)
 
 ```bash
 cd farmdirect_frontend/farmdirect_frontend
 npm run build
+# Deploy the `dist/` folder to Vercel/Netlify
 ```
-
-The production-ready files will be in the `dist/` directory, ready to be served by any static hosting service (Netlify, Vercel, Nginx, etc.).
 
 ---
 
@@ -437,19 +555,30 @@ The production-ready files will be in the `dist/` directory, ready to be served 
 Contributions are welcome! Here's how to get started:
 
 1. **Fork** the repository
-2. **Create a branch** for your feature: `git checkout -b feature/my-feature`
-3. **Commit** your changes: `git commit -m "Add my feature"`
-4. **Push** to the branch: `git push origin feature/my-feature`
-5. **Open a Pull Request**
+2. **Create** a feature branch: `git checkout -b feature/amazing-feature`
+3. **Commit** your changes: `git commit -m 'Add amazing feature'`
+4. **Push** to the branch: `git push origin feature/amazing-feature`
+5. **Open** a Pull Request
+
+### Code Style
+
+- **Backend:** Follow PEP 8, use type hints where possible
+- **Frontend:** Use functional components with hooks, keep components modular
 
 ---
 
 ## 📄 License
 
-This project is developed as an academic project. All rights reserved.
+This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
+
+---
+
+## 👥 Team
+
+Built with ❤️ by **Team AH2 Hacks**
 
 ---
 
 <p align="center">
-  Made with ❤️ for Indian Farmers
+  <strong>⭐ Star this repository if you found it useful!</strong>
 </p>

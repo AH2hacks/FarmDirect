@@ -14,6 +14,8 @@ export default function MarketInsights() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [selectedCrop, setSelectedCrop] = useState('tomato');
+    const [customCrop, setCustomCrop] = useState('');
+    const [userLocation, setUserLocation] = useState({ lat: null, lng: null, name: '' });
 
     const sidebarItems = [
         { path: '/farmer/dashboard', label: t('overview'), icon: '🏠' },
@@ -26,20 +28,58 @@ export default function MarketInsights() {
         { path: '/farmer/payments', label: t('payments'), icon: '💳' },
     ];
 
-    const crops = ['tomato', 'onion', 'potato', 'rice', 'wheat', 'sugarcane'];
+    const popularCrops = ['tomato', 'onion', 'potato', 'rice', 'wheat', 'sugarcane', 'soybean', 'cotton', 'maize', 'mustard'];
+
+    // Get user's current location on mount
+    useEffect(() => {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    setUserLocation({
+                        lat: pos.coords.latitude,
+                        lng: pos.coords.longitude,
+                        name: '',  // will be filled by weather response
+                    });
+                },
+                () => {
+                    // Permission denied — use default
+                    setUserLocation({ lat: null, lng: null, name: 'Maharashtra' });
+                },
+                { timeout: 5000 }
+            );
+        }
+    }, []);
 
     useEffect(() => {
         fetchInsights();
-    }, [selectedCrop]);
+    }, [selectedCrop, userLocation.lat]);
+
+    const handleCustomCropSearch = (e) => {
+        e.preventDefault();
+        const crop = customCrop.trim().toLowerCase();
+        if (crop) {
+            setSelectedCrop(crop);
+        }
+    };
 
     const fetchInsights = async () => {
         setLoading(true);
         setError(null);
+
+        // Build location params
+        const locParams = {};
+        if (userLocation.lat && userLocation.lng) {
+            locParams.lat = userLocation.lat;
+            locParams.lng = userLocation.lng;
+        } else {
+            locParams.region = 'Maharashtra';
+        }
+
         try {
             const [priceRes, forecastRes, weatherRes] = await Promise.allSettled([
-                aiAPI.getPriceSuggestion({ crop: selectedCrop, quantity: 100, region: 'Maharashtra' }),
-                aiAPI.getForecast({ crop: selectedCrop, region: 'Maharashtra' }),
-                aiAPI.getWeather({ region: 'Maharashtra' }),
+                aiAPI.getPriceSuggestion({ crop: selectedCrop, quantity: 100, ...locParams }),
+                aiAPI.getForecast({ crop: selectedCrop, ...locParams }),
+                aiAPI.getWeather(locParams),
             ]);
 
             if (priceRes.status === 'fulfilled') {
@@ -57,6 +97,15 @@ export default function MarketInsights() {
         } finally {
             setLoading(false);
         }
+    };
+
+    // Helper: get max demand from forecast array for bar scaling
+    const getMaxDemand = (forecastData) => {
+        if (!forecastData) return 100;
+        // Support both field names: forecast (backend) and forecast_periods (old)
+        const periods = forecastData.forecast || forecastData.forecast_periods || [];
+        const demands = periods.map(p => p.predicted_demand || p.demand || 0);
+        return Math.max(...demands, 1);
     };
 
     return (
@@ -78,20 +127,33 @@ export default function MarketInsights() {
                             </div>
                         </div>
 
-                        {/* Crop Selector */}
+                        {/* Crop Selector with Search */}
                         <Card variant="elevated">
                             <div className="crop-selector">
-                                <label>{t('selectCrop')}:</label>
+                                <form className="crop-search-form" onSubmit={handleCustomCropSearch}>
+                                    <input
+                                        type="text"
+                                        className="crop-search-input"
+                                        placeholder="🔍 Type any crop name (e.g. soybean, cotton, mustard...)"
+                                        value={customCrop}
+                                        onChange={(e) => setCustomCrop(e.target.value)}
+                                    />
+                                    <button type="submit" className="crop-search-btn">Analyze</button>
+                                </form>
+                                <div className="crop-quick-label">Popular crops:</div>
                                 <div className="crop-buttons">
-                                    {crops.map(crop => (
+                                    {popularCrops.map(crop => (
                                         <button
                                             key={crop}
                                             className={`crop-btn ${selectedCrop === crop ? 'active' : ''}`}
-                                            onClick={() => setSelectedCrop(crop)}
+                                            onClick={() => { setSelectedCrop(crop); setCustomCrop(''); }}
                                         >
                                             {crop.charAt(0).toUpperCase() + crop.slice(1)}
                                         </button>
                                     ))}
+                                </div>
+                                <div className="crop-active-label">
+                                    Showing insights for: <strong>{selectedCrop.charAt(0).toUpperCase() + selectedCrop.slice(1)}</strong>
                                 </div>
                             </div>
                         </Card>
@@ -103,24 +165,40 @@ export default function MarketInsights() {
                         )}
 
                         <div className="insights-grid">
-                            {/* Price Suggestion */}
+                            {/* Price Suggestion — now with LIVE market data */}
                             <Card title={`💰 ${t('aiPriceSuggestion')}`} variant="elevated">
                                 {loading ? (
                                     <div className="loading-placeholder">{t('analyzingPrices')}</div>
-                                ) : priceData ? (
+                                ) : priceData && priceData.source !== 'baseline_adjusted' ? (
                                     <div className="price-suggestion">
+                                        {/* Live data badge */}
+                                        {priceData.source === 'live_mandi_data' && (
+                                            <div className="live-badge">
+                                                <span className="live-dot"></span>
+                                                LIVE — {priceData.data_source || 'Govt. Mandi Data'}
+                                                {priceData.last_updated && (
+                                                    <span className="last-updated"> • Updated: {priceData.last_updated}</span>
+                                                )}
+                                            </div>
+                                        )}
+                                        {priceData.source === 'ml_model' && (
+                                            <div className="source-badge ml-badge">🤖 AI Model Prediction</div>
+                                        )}
+
                                         <div className="price-main">
                                             <div className="price-recommended">
                                                 <span className="label">{t('recommendedPrice')}</span>
-                                                <span className="value">₹{priceData.suggested_price || priceData.recommended_price || '—'}</span>
+                                                <span className="value">₹{priceData.suggested_price || '—'}</span>
                                                 <span className="unit">{t('perUnit')} {priceData.unit || t('kg')}</span>
                                             </div>
-                                            {priceData.market_average && (
+                                            {(priceData.market_average || priceData.min_price || priceData.max_price) && (
                                                 <div className="price-comparison">
-                                                    <div className="comp-item">
-                                                        <span>{t('marketAverage')}</span>
-                                                        <strong>₹{priceData.market_average}</strong>
-                                                    </div>
+                                                    {priceData.market_average && (
+                                                        <div className="comp-item">
+                                                            <span>{t('marketAverage')}</span>
+                                                            <strong>₹{priceData.market_average}</strong>
+                                                        </div>
+                                                    )}
                                                     {priceData.min_price && (
                                                         <div className="comp-item">
                                                             <span>{t('minPrice')}</span>
@@ -136,6 +214,15 @@ export default function MarketInsights() {
                                                 </div>
                                             )}
                                         </div>
+
+                                        {/* Market details for live data */}
+                                        {priceData.markets_sampled && (
+                                            <div className="market-details">
+                                                <span>📍 {priceData.markets_sampled} mandi(s) sampled in {priceData.region}</span>
+                                                {priceData.arrival_date && <span> • Date: {priceData.arrival_date}</span>}
+                                            </div>
+                                        )}
+
                                         {priceData.confidence && (
                                             <div className="confidence-bar">
                                                 <span>{t('confidence')}: {Math.round(priceData.confidence * 100)}%</span>
@@ -144,13 +231,33 @@ export default function MarketInsights() {
                                                 </div>
                                             </div>
                                         )}
+
+                                        {priceData.season && (
+                                            <div className="season-info">
+                                                🌾 Season: <strong>{priceData.season}</strong>
+                                            </div>
+                                        )}
+                                    </div>
+                                ) : priceData && priceData.source === 'baseline_adjusted' ? (
+                                    <div className="insights-not-available">
+                                        <span className="ina-icon">📭</span>
+                                        <h4>Live price data not available</h4>
+                                        <p>
+                                            Real-time mandi price data for <strong>"{selectedCrop}"</strong> is not currently
+                                            available on government portals (data.gov.in / Agmarknet).
+                                        </p>
+                                        <div className="ina-links">
+                                            <a href="https://agmarknet.gov.in" target="_blank" rel="noopener noreferrer">🌐 Check Agmarknet</a>
+                                            <a href="https://data.gov.in" target="_blank" rel="noopener noreferrer">📊 data.gov.in</a>
+                                        </div>
+                                        <p className="ina-note">{priceData.note}</p>
                                     </div>
                                 ) : (
                                     <div className="empty-state">{t('noPriceData')} {selectedCrop}</div>
                                 )}
                             </Card>
 
-                            {/* Demand Forecast */}
+                            {/* Demand Forecast — FIXED field mapping */}
                             <Card title={`📈 ${t('demandForecast')}`} variant="elevated">
                                 {loading ? (
                                     <div className="loading-placeholder">{t('forecastingDemand')}</div>
@@ -158,29 +265,65 @@ export default function MarketInsights() {
                                     <div className="forecast-content">
                                         {forecast.trend && (
                                             <div className="forecast-trend">
-                                                <span className={`trend-badge ${forecast.trend === 'up' ? 'trend-up' : forecast.trend === 'down' ? 'trend-down' : 'trend-stable'}`}>
-                                                    {forecast.trend === 'up' ? `📈 ${t('risingDemand')}` : forecast.trend === 'down' ? `📉 ${t('declining')}` : `➡️ ${t('stable')}`}
+                                                <span className={`trend-badge ${forecast.trend === 'increasing' || forecast.trend === 'up' ? 'trend-up' :
+                                                    forecast.trend === 'decreasing' || forecast.trend === 'down' ? 'trend-down' : 'trend-stable'
+                                                    }`}>
+                                                    {forecast.trend === 'increasing' || forecast.trend === 'up'
+                                                        ? `📈 ${t('risingDemand')}`
+                                                        : forecast.trend === 'decreasing' || forecast.trend === 'down'
+                                                            ? `📉 ${t('declining')}`
+                                                            : `➡️ ${t('stable')}`}
                                                 </span>
+                                                {forecast.avg_daily_demand && (
+                                                    <span className="avg-demand">
+                                                        Avg: {forecast.avg_daily_demand} units/day
+                                                    </span>
+                                                )}
                                             </div>
                                         )}
-                                        {forecast.forecast_periods && (
+
+                                        {/* FIXED: supports both "forecast" (backend) and "forecast_periods" (old) */}
+                                        {(forecast.forecast || forecast.forecast_periods) && (
                                             <div className="forecast-bars">
-                                                {forecast.forecast_periods.map((period, i) => (
+                                                {(forecast.forecast || forecast.forecast_periods).map((period, i) => (
                                                     <div className="forecast-bar-item" key={i}>
                                                         <div className="bar-container">
                                                             <div
                                                                 className="bar"
-                                                                style={{ height: `${Math.min((period.demand / (forecast.max_demand || 100)) * 100, 100)}%` }}
+                                                                style={{
+                                                                    height: `${Math.min(
+                                                                        ((period.predicted_demand || period.demand || 0) / getMaxDemand(forecast)) * 100,
+                                                                        100
+                                                                    )}%`
+                                                                }}
                                                             ></div>
                                                         </div>
-                                                        <span className="bar-label">{period.label || period.month}</span>
+                                                        <span className="bar-label">
+                                                            {period.day_name
+                                                                ? period.day_name.substring(0, 3)
+                                                                : period.label || period.month || `Day ${i + 1}`}
+                                                        </span>
+                                                        <span className="bar-value">
+                                                            {Math.round(period.predicted_demand || period.demand || 0)}
+                                                        </span>
                                                     </div>
                                                 ))}
                                             </div>
                                         )}
-                                        {forecast.recommendation && (
-                                            <div className="forecast-recommendation">
-                                                <strong>💡 {t('recommendation')}:</strong> {forecast.recommendation}
+
+                                        {forecast.source && (
+                                            <div className="forecast-source">
+                                                Source: {forecast.source === 'historical_data' ? '📊 Real order data' : '📐 Baseline estimate'}
+                                                {forecast.data_points > 0 && ` (${forecast.data_points} data points)`}
+                                            </div>
+                                        )}
+
+                                        {forecast.confidence && (
+                                            <div className="confidence-bar">
+                                                <span>{t('confidence')}: {Math.round(forecast.confidence * 100)}%</span>
+                                                <div className="bar-track">
+                                                    <div className="bar-fill" style={{ width: `${forecast.confidence * 100}%` }}></div>
+                                                </div>
                                             </div>
                                         )}
                                     </div>
@@ -189,10 +332,10 @@ export default function MarketInsights() {
                                 )}
                             </Card>
 
-                            {/* Weather */}
-                            <Card title={`🌤️ ${t('weatherInfo')}`} variant="elevated">
+                            {/* Weather — uses user's current location */}
+                            <Card title={`🌤️ ${t('weatherInfo')}${weather?.region ? ` — ${weather.region}` : ''}`} variant="elevated">
                                 {loading ? (
-                                    <div className="loading-placeholder">{t('fetchingWeather')}</div>
+                                    <div className="loading-placeholder">{t('fetchingWeather')}{userLocation.lat ? ' (using your location)' : ''}</div>
                                 ) : weather ? (
                                     <div className="weather-content">
                                         <div className="weather-main">
@@ -203,7 +346,7 @@ export default function MarketInsights() {
                                             </span>
                                             <div>
                                                 <span className="weather-temp">{weather.temperature || weather.temp || '—'}°C</span>
-                                                <span className="weather-condition">{weather.condition || 'Unknown'}</span>
+                                                <span className="weather-condition">{weather.description || weather.condition || 'Unknown'}</span>
                                             </div>
                                         </div>
                                         {weather.humidity && (
@@ -212,7 +355,7 @@ export default function MarketInsights() {
                                                     <span>💧 {t('humidity')}</span>
                                                     <strong>{weather.humidity}%</strong>
                                                 </div>
-                                                {weather.rainfall && (
+                                                {weather.rainfall > 0 && (
                                                     <div className="weather-detail">
                                                         <span>🌧️ {t('rainfall')}</span>
                                                         <strong>{weather.rainfall} mm</strong>
@@ -229,6 +372,11 @@ export default function MarketInsights() {
                                         {weather.advisory && (
                                             <div className="weather-advisory">
                                                 <strong>🌾 {t('advisory')}:</strong> {weather.advisory}
+                                            </div>
+                                        )}
+                                        {weather.source && (
+                                            <div className="weather-source">
+                                                {weather.source === 'openweathermap' ? '🌐 Live weather data' : '📐 Estimated data'}
                                             </div>
                                         )}
                                     </div>

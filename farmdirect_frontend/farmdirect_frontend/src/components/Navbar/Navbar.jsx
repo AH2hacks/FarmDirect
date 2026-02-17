@@ -134,7 +134,7 @@ export default function Navbar() {
                                         </div>
                                         <div className="dropdown-divider"></div>
                                         <Link
-                                            to={user?.role === 'admin' ? '/admin' : user?.role === 'consumer' ? '/buyer/dashboard' : '/farmer/dashboard'}
+                                            to={user?.role === 'admin' ? '/admin' : (user?.role === 'consumer' || user?.role === 'buyer') ? '/buyer/dashboard' : '/farmer/dashboard'}
                                             className="dropdown-item"
                                             onClick={() => setProfileDropdown(false)}
                                         >

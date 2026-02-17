@@ -19,9 +19,12 @@ class BaseConfig:
     FIREBASE_SERVICE_ACCOUNT_KEY = os.getenv('FIREBASE_SERVICE_ACCOUNT_KEY', 'firebase-service-account.json')
     FIREBASE_CREDENTIALS_JSON = os.getenv('FIREBASE_CREDENTIALS_JSON', None)
 
-    # Razorpay
-    RAZORPAY_KEY_ID = os.getenv('RAZORPAY_KEY_ID', '')
-    RAZORPAY_KEY_SECRET = os.getenv('RAZORPAY_KEY_SECRET', '')
+    # UPI Payments
+    UPI_VPA = os.getenv('UPI_VPA', 'farmdirect@upi')
+    MERCHANT_NAME = os.getenv('MERCHANT_NAME', 'FarmDirect')
+
+    # LocationIQ (Geocoding, Routing, Maps)
+    LOCATIONIQ_API_KEY = os.getenv('LOCATIONIQ_API_KEY', '')
 
     # AI Models
     AI_MODELS_DIR = os.getenv('AI_MODELS_DIR', 'ai_models')

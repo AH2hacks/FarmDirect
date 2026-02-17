@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Navbar from '../../components/Navbar/Navbar';
 import Sidebar from '../../components/Sidebar/Sidebar';
 import Card from '../../components/Card/Card';
@@ -15,11 +15,17 @@ export default function Logistics() {
     const [selectedProvider, setSelectedProvider] = useState(null);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
+    const [calculating, setCalculating] = useState(false);
     const [error, setError] = useState(null);
     const [routeEstimate, setRouteEstimate] = useState(null);
     const [requestForm, setRequestForm] = useState({
         product: '', quantity: '', pickup: '', destination: '', date: '', orderId: '',
     });
+
+    // Map refs
+    const mapContainerRef = useRef(null);
+    const mapInstanceRef = useRef(null);
+    const routeLayerRef = useRef(null);
 
     const sidebarItems = [
         { path: '/farmer/dashboard', label: t('overview'), icon: '🏠' },
@@ -35,6 +41,96 @@ export default function Logistics() {
     useEffect(() => {
         fetchData();
     }, []);
+
+    // Initialize or update map when route data changes
+    useEffect(() => {
+        if (routeEstimate && mapContainerRef.current) {
+            initMap(routeEstimate);
+        }
+        return () => {
+            if (mapInstanceRef.current) {
+                mapInstanceRef.current.remove();
+                mapInstanceRef.current = null;
+            }
+        };
+    }, [routeEstimate]);
+
+    const initMap = (data) => {
+        const L = window.L;
+        if (!L) return;
+
+        // Remove old map if exists
+        if (mapInstanceRef.current) {
+            mapInstanceRef.current.remove();
+            mapInstanceRef.current = null;
+        }
+
+        const originLat = data.origin_lat;
+        const originLng = data.origin_lng;
+        const destLat = data.dest_lat;
+        const destLng = data.dest_lng;
+
+        if (!originLat || !destLat) return;
+
+        // Create map
+        const map = L.map(mapContainerRef.current, {
+            scrollWheelZoom: true,
+            zoomControl: true,
+        });
+        mapInstanceRef.current = map;
+
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> | LocationIQ',
+            maxZoom: 18,
+        }).addTo(map);
+
+        // Custom icons
+        const pickupIcon = L.divIcon({
+            html: '<div style="background:#16a34a;color:white;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.3);border:2px solid white;">📍</div>',
+            className: 'custom-marker',
+            iconSize: [32, 32],
+            iconAnchor: [16, 32],
+        });
+
+        const destIcon = L.divIcon({
+            html: '<div style="background:#dc2626;color:white;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.3);border:2px solid white;">🏁</div>',
+            className: 'custom-marker',
+            iconSize: [32, 32],
+            iconAnchor: [16, 32],
+        });
+
+        // Add markers
+        const originName = typeof data.origin === 'string' ? data.origin : 'Pickup';
+        const destName = typeof data.destination === 'string' ? data.destination : 'Destination';
+
+        L.marker([originLat, originLng], { icon: pickupIcon })
+            .addTo(map)
+            .bindPopup(`<b>📍 Pickup</b><br/>${originName}`);
+
+        L.marker([destLat, destLng], { icon: destIcon })
+            .addTo(map)
+            .bindPopup(`<b>🏁 Destination</b><br/>${destName}`);
+
+        // Draw route if geometry available
+        if (data.route_geometry && data.route_geometry.coordinates) {
+            const coords = data.route_geometry.coordinates.map(c => [c[1], c[0]]);
+            const routeLine = L.polyline(coords, {
+                color: '#16a34a',
+                weight: 4,
+                opacity: 0.8,
+                dashArray: null,
+            }).addTo(map);
+            map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
+        } else {
+            // Fallback: draw straight line
+            const line = L.polyline(
+                [[originLat, originLng], [destLat, destLng]],
+                { color: '#16a34a', weight: 3, opacity: 0.6, dashArray: '8 4' }
+            ).addTo(map);
+            map.fitBounds(line.getBounds(), { padding: [40, 40] });
+        }
+    };
 
     const fetchData = async () => {
         setLoading(true);
@@ -64,15 +160,25 @@ export default function Logistics() {
 
     const handleCalculateRoute = async () => {
         if (!requestForm.pickup || !requestForm.destination) return;
+        setCalculating(true);
+        setError(null);
         try {
             const res = await logisticsAPI.calculateRoute({
                 origin: requestForm.pickup,
                 destination: requestForm.destination,
                 weight: parseFloat(requestForm.quantity) || 0,
             });
-            setRouteEstimate(res.data?.data || null);
+            const data = res.data?.data || null;
+            setRouteEstimate(data);
+            if (!data) {
+                setError('Could not calculate route. Please check the addresses.');
+            }
         } catch (err) {
             console.error('Route calculation failed:', err);
+            const msg = err.response?.data?.message || 'Route calculation failed. Please try different addresses.';
+            setError(msg);
+        } finally {
+            setCalculating(false);
         }
     };
 
@@ -90,9 +196,9 @@ export default function Logistics() {
             if (requestForm.orderId) {
                 await logisticsAPI.assignLogistics({
                     order_id: parseInt(requestForm.orderId),
-                    provider_id: selectedProvider.id,
-                    origin: requestForm.pickup,
-                    destination: requestForm.destination,
+                    provider: selectedProvider.id,
+                    origin_address: requestForm.pickup,
+                    destination_address: requestForm.destination,
                 });
             }
 
@@ -103,7 +209,7 @@ export default function Logistics() {
             await fetchData();
         } catch (err) {
             console.error('Failed to request pickup:', err);
-            setError(err.message || t('errorLoading'));
+            setError(err.response?.data?.message || err.message || t('errorLoading'));
         } finally {
             setSubmitting(false);
         }
@@ -114,7 +220,6 @@ export default function Logistics() {
             case 'delivered': return 'status-success';
             case 'in_transit': return 'status-info';
             case 'confirmed': return 'status-warning';
-            case 'Pickup Scheduled': return 'status-warning';
             default: return 'status-pending';
         }
     };
@@ -197,11 +302,11 @@ export default function Logistics() {
                                     <div className="form-row">
                                         <div className="form-group">
                                             <label>{t('pickupLocation')}</label>
-                                            <input type="text" name="pickup" value={requestForm.pickup} onChange={handleChange} placeholder={t('pickupLocation')} required disabled={submitting} />
+                                            <input type="text" name="pickup" value={requestForm.pickup} onChange={handleChange} placeholder="e.g. Indore, Madhya Pradesh" required disabled={submitting} />
                                         </div>
                                         <div className="form-group">
                                             <label>{t('destination')}</label>
-                                            <input type="text" name="destination" value={requestForm.destination} onChange={handleChange} placeholder={t('destination')} required disabled={submitting} />
+                                            <input type="text" name="destination" value={requestForm.destination} onChange={handleChange} placeholder="e.g. Bhopal, Madhya Pradesh" required disabled={submitting} />
                                         </div>
                                     </div>
                                     <div className="form-row">
@@ -210,28 +315,57 @@ export default function Logistics() {
                                             <input type="date" name="date" value={requestForm.date} onChange={handleChange} required disabled={submitting} />
                                         </div>
                                         <div className="form-group" style={{ display: 'flex', alignItems: 'flex-end' }}>
-                                            <Button type="button" variant="outline" onClick={handleCalculateRoute}>
-                                                📍 {t('calculateRoute')}
+                                            <Button type="button" variant="outline" onClick={handleCalculateRoute} disabled={calculating}>
+                                                {calculating ? '⏳ Calculating...' : `📍 ${t('calculateRoute')}`}
                                             </Button>
                                         </div>
                                     </div>
 
-                                    {/* Route Estimate */}
+                                    {/* Route Estimate + Map */}
                                     {routeEstimate && (
-                                        <div className="route-estimate animate-fade-in">
-                                            <h4>📍 {t('routeEstimate')}</h4>
-                                            <div className="estimate-grid">
-                                                <div className="estimate-item">
-                                                    <span>{t('distance')}</span>
-                                                    <strong>{routeEstimate.distance || '—'} km</strong>
+                                        <div className="route-result animate-fade-in">
+                                            <div className="route-estimate">
+                                                <h4>📍 {t('routeEstimate')}</h4>
+                                                <div className="estimate-grid">
+                                                    <div className="estimate-item">
+                                                        <span className="estimate-label">{t('distance')}</span>
+                                                        <strong className="estimate-value">{routeEstimate.distance || '—'} km</strong>
+                                                        <span className="estimate-type">
+                                                            {routeEstimate.route_type === 'driving' ? '🚗 Real road distance' : '📐 Estimated'}
+                                                        </span>
+                                                    </div>
+                                                    <div className="estimate-item">
+                                                        <span className="estimate-label">🕐 Driving Time</span>
+                                                        <strong className="estimate-value">{routeEstimate.driving_time || '—'}</strong>
+                                                    </div>
+                                                    <div className="estimate-item">
+                                                        <span className="estimate-label">{t('estCost')}</span>
+                                                        <strong className="estimate-value">₹{routeEstimate.estimated_cost || '—'}</strong>
+                                                    </div>
+                                                    <div className="estimate-item">
+                                                        <span className="estimate-label">{t('eta')}</span>
+                                                        <strong className="estimate-value">{routeEstimate.eta || '—'}</strong>
+                                                    </div>
                                                 </div>
-                                                <div className="estimate-item">
-                                                    <span>{t('estCost')}</span>
-                                                    <strong>₹{routeEstimate.estimated_cost || '—'}</strong>
+                                            </div>
+
+                                            {/* Interactive Map */}
+                                            <div className="route-map-wrapper">
+                                                <div className="route-map-header">
+                                                    <span>🗺️ Route Map</span>
+                                                    <span className="map-badge">
+                                                        {routeEstimate.route_type === 'driving' ? '🟢 Live Route' : '🟡 Estimated'}
+                                                    </span>
                                                 </div>
-                                                <div className="estimate-item">
-                                                    <span>{t('eta')}</span>
-                                                    <strong>{routeEstimate.eta || '—'}</strong>
+                                                <div
+                                                    ref={mapContainerRef}
+                                                    id="logistics-map"
+                                                    className="route-map"
+                                                />
+                                                <div className="map-legend">
+                                                    <span>📍 <strong>{routeEstimate.origin || 'Pickup'}</strong></span>
+                                                    <span className="legend-arrow">→</span>
+                                                    <span>🏁 <strong>{routeEstimate.destination || 'Destination'}</strong></span>
                                                 </div>
                                             </div>
                                         </div>

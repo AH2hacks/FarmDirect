@@ -121,7 +121,12 @@ def role_required(*roles):
                     'message': 'Please complete your registration first.'
                 }), 403
 
-            if user.role not in roles:
+            # Normalize buyer/consumer as equivalent roles
+            role_aliases = {'buyer': 'consumer', 'consumer': 'consumer'}
+            normalized_user_role = role_aliases.get(user.role, user.role)
+            normalized_allowed = {role_aliases.get(r, r) for r in roles}
+
+            if normalized_user_role not in normalized_allowed:
                 return jsonify({
                     'success': False,
                     'error': 'Forbidden',
